@@ -74,7 +74,17 @@
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 
-		transition: background var(--duration-fast) var(--ease-standard);
+		/* Press dips in instantly, release settles back with a tiny spring. */
+		transition:
+			background var(--duration-fast) var(--ease-standard),
+			scale var(--duration-normal) var(--ease-spring);
+
+		&:active:not(:global([data-disabled])):not(:global([data-unavailable])) {
+			scale: var(--motion-press);
+			transition:
+				background var(--duration-fast) var(--ease-standard),
+				scale var(--duration-instant) var(--ease-standard);
+		}
 
 		&:hover:not(:global([data-disabled])):not(:global([data-selected])) {
 			background: var(--surface-hover);

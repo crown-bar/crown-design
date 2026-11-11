@@ -41,8 +41,12 @@
 		font-size: var(--size-sm);
 		color: var(--text-primary);
 
+		/* Highlight lands instantly and trails off quickly (matches Menu). */
+		transition: background-color var(--duration-fast) var(--ease-standard);
+
 		&[data-highlighted] {
 			background: var(--surface-hover);
+			transition-duration: 0s;
 		}
 
 		&[data-selected] {

@@ -114,7 +114,21 @@
 		box-shadow: var(--shadow-xs);
 		cursor: pointer;
 
-		transition: box-shadow var(--duration-fast) var(--ease-standard);
+		/* Only scale/shadow transition — never left/translate, which Bits
+		   writes inline while dragging; easing those would make the thumb lag. */
+		scale: 1;
+		transition:
+			box-shadow var(--duration-fast) var(--ease-standard),
+			scale var(--duration-fast) var(--ease-standard);
+
+		&:hover:not([data-disabled]),
+		&[data-active] {
+			scale: 1.12;
+		}
+
+		&[data-active] {
+			box-shadow: var(--shadow-sm);
+		}
 
 		&:focus-visible {
 			outline: var(--border-thick) solid var(--focus-ring);
@@ -123,6 +137,13 @@
 
 		&[data-disabled] {
 			cursor: not-allowed;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.slider-thumb:hover),
+		:global(.slider-thumb[data-active]) {
+			scale: 1;
 		}
 	}
 

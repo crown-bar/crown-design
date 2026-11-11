@@ -15,6 +15,7 @@ export * as RadioGroup from './components/RadioGroup/index.js';
 export * as Select from './components/Select/index.js';
 export { Alert } from './components/Alert/index.js';
 export { Toast } from './components/Toast/index.js';
+export { Toaster, toast, type ToastOptions, type ToastTone } from './components/Toaster/index.js';
 export { Spinner } from './components/Spinner/index.js';
 export { Progress } from './components/Progress/index.js';
 export * as Dialog from './components/Dialog/index.js';

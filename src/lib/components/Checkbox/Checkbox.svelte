@@ -23,23 +23,26 @@
 	style={color ? `--checkbox-accent: ${color}` : undefined}
 	{...rest}
 >
-	{#snippet children({ checked, indeterminate })}
-		{#if indeterminate}
-			<svg class="checkbox-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-				<rect x="3.5" y="7" width="9" height="2" rx="1" fill="currentColor" />
-			</svg>
-		{:else if checked}
-			<svg class="checkbox-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-				<path
-					d="M3.5 8.5L6.5 11.5L12.5 4.5"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				/>
-			</svg>
-		{/if}
-	{/snippet}
+	<!-- Both glyphs stay mounted and are driven by the root's data-state, so changes
+	     animate via CSS transitions while the initial render (no prior style) stays still. -->
+	<svg class="checkbox-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+		<path
+			class="checkbox-check"
+			d="M3.5 8.5L6.5 11.5L12.5 4.5"
+			pathLength="1"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		/>
+		<path
+			class="checkbox-dash"
+			d="M4.5 8H11.5"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+		/>
+	</svg>
 </CheckboxPrimitive.Root>
 
 <style>
@@ -86,5 +89,59 @@
 	.checkbox-icon {
 		width: 14px;
 		height: 14px;
+	}
+
+	/* Check mark: draws itself in (stroke-dashoffset) when checked; on exit it
+	   simply fades, then resets its stroke out of sight — exits stay quicker. */
+	.checkbox-check {
+		stroke-dasharray: 1 2;
+		stroke-dashoffset: 1;
+		opacity: 0;
+		transition:
+			opacity var(--duration-fast) var(--ease-in),
+			stroke-dashoffset 0s linear var(--duration-fast);
+	}
+
+	:global(.checkbox[data-state='checked']) .checkbox-check {
+		stroke-dashoffset: 0;
+		opacity: 1;
+		transition:
+			opacity 0s,
+			stroke-dashoffset var(--duration-normal) var(--ease-out);
+	}
+
+	/* Indeterminate dash grows out from the centre; also how check → indeterminate
+	   reads as a morph (the check fades while the dash extends). */
+	.checkbox-dash {
+		transform-box: fill-box;
+		transform-origin: center;
+		scale: 0 1;
+		opacity: 0;
+		transition:
+			scale var(--duration-fast) var(--ease-in),
+			opacity var(--duration-fast) var(--ease-in);
+	}
+
+	:global(.checkbox[data-state='indeterminate']) .checkbox-dash {
+		scale: 1 1;
+		opacity: 1;
+		transition:
+			scale var(--duration-normal) var(--ease-spring),
+			opacity var(--duration-instant) var(--ease-out);
+	}
+
+	/* Reduced motion: no stroke drawing or growth — the glyphs just crossfade. */
+	@media (prefers-reduced-motion: reduce) {
+		.checkbox-check,
+		:global(.checkbox[data-state='checked']) .checkbox-check {
+			stroke-dashoffset: 0;
+			transition: opacity var(--duration-fast) var(--ease-standard);
+		}
+
+		.checkbox-dash,
+		:global(.checkbox[data-state='indeterminate']) .checkbox-dash {
+			scale: 1 1;
+			transition: opacity var(--duration-fast) var(--ease-standard);
+		}
 	}
 </style>

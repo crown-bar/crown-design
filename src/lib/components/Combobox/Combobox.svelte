@@ -11,6 +11,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { Popover, Portal } from 'bits-ui';
+	import { affordanceFade, chipIn, chipOut, chipFlip } from '../Tag/chipMotion';
 
 	type Size = 'sm' | 'md' | 'lg';
 
@@ -259,7 +260,7 @@
 	>
 		{#if isMulti}
 			{#each selected as v (v)}
-				<span class="combobox-chip">
+				<span class="combobox-chip" in:chipIn out:chipOut animate:chipFlip>
 					<span class="combobox-chip-label">{labelFor(v)}</span>
 					{#if !disabled}
 						<button
@@ -312,6 +313,7 @@
 				aria-label="Clear selection"
 				tabindex={-1}
 				onclick={clearValue}
+				transition:affordanceFade
 			>
 				<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
 					<path
@@ -586,17 +588,19 @@
 		min-width: var(--bits-floating-anchor-width);
 		max-height: 280px;
 
-		opacity: 1;
-		scale: 1;
-		transition:
-			opacity var(--duration-fast) var(--ease-out),
-			scale var(--duration-fast) var(--ease-out);
+		/* Panel motion — shared enter in styles/motion.css (keyframes, so a
+		   panel that flips side drifts from the side it actually landed on). */
+		transform-origin: var(--bits-floating-transform-origin);
+		animation: var(--crown-panel-enter);
 	}
 
-	:global(.combobox-content[data-starting-style]),
 	:global(.combobox-content[data-ending-style]) {
 		opacity: 0;
-		scale: 0.96;
+		scale: calc((1 + var(--motion-scale-in)) / 2);
+		animation: none;
+		transition:
+			opacity var(--duration-fast) var(--ease-in),
+			scale var(--duration-fast) var(--ease-in);
 	}
 
 	:global(.combobox-list) {

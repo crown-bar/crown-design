@@ -60,12 +60,17 @@
 		backdrop-filter: blur(2px);
 
 		opacity: 1;
-		transition: opacity var(--duration-fast) var(--ease-out);
+		transition: opacity var(--duration-normal) var(--ease-out);
 	}
 
 	:global(.dialog-overlay[data-starting-style]),
 	:global(.dialog-overlay[data-ending-style]) {
 		opacity: 0;
+	}
+
+	:global(.dialog-overlay[data-ending-style]) {
+		transition-duration: var(--duration-fast);
+		transition-timing-function: var(--ease-in);
 	}
 
 	:global(.dialog-content) {
@@ -88,8 +93,8 @@
 		opacity: 1;
 		scale: 1;
 		transition:
-			opacity var(--duration-fast) var(--ease-out),
-			scale var(--duration-fast) var(--ease-out);
+			opacity var(--duration-normal) var(--ease-out),
+			scale var(--duration-normal) var(--ease-out);
 
 		&:focus-visible {
 			outline: none;
@@ -99,8 +104,12 @@
 	:global(.dialog-content[data-starting-style]),
 	:global(.dialog-content[data-ending-style]) {
 		opacity: 0;
-		scale: 0.96;
-		translate: -50% -50%;
+		scale: var(--motion-scale-in);
+	}
+
+	:global(.dialog-content[data-ending-style]) {
+		transition-duration: var(--duration-fast);
+		transition-timing-function: var(--ease-in);
 	}
 
 	.dialog-header {

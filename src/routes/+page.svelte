@@ -16,6 +16,7 @@
 	import * as Select from '$lib/components/Select/index.js';
 	import Alert from '$lib/components/Alert/Alert.svelte';
 	import Toast from '$lib/components/Toast/Toast.svelte';
+	import { Toaster, toast } from '$lib/components/Toaster/index.js';
 	import Spinner from '$lib/components/Spinner/Spinner.svelte';
 	import Progress from '$lib/components/Progress/Progress.svelte';
 	import * as Dialog from '$lib/components/Dialog/index.js';
@@ -131,6 +132,13 @@
 		<p class="crown-eyebrow">Crown Design System</p>
 		<h1 class="crown-display" style="font-size: var(--size-display-md)">Primitives</h1>
 		<a class="back-link" href="/colors">View color tokens →</a>
+		<p class="lab-links">
+			Motion lab:
+			<a href="/lab/overlays">overlays</a> ·
+			<a href="/lab/forms">forms</a> ·
+			<a href="/lab/datetime">date/time</a> ·
+			<a href="/lab/feedback">feedback</a>
+		</p>
 	</header>
 
 	<section>
@@ -747,6 +755,10 @@
 			</Toast>
 			<Toast tone="danger" title="Export failed" description="Try again in a moment." />
 		</div>
+		<div class="row">
+			<Button variant="secondary" onclick={() => toast({ tone: 'success', title: 'Roster published', description: '12 staff notified by email.' })}>Show toast</Button>
+			<Button variant="ghost" onclick={() => toast.dismiss()}>Dismiss all</Button>
+		</div>
 	</section>
 
 	<section>
@@ -1234,6 +1246,8 @@
 	</section>
 </main>
 
+<Toaster />
+
 <style>
 	.theme-toggle {
 		position: fixed;
@@ -1264,6 +1278,16 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
+	}
+
+	.lab-links {
+		margin: var(--space-1) 0 0;
+		font-size: var(--size-sm);
+		color: var(--text-secondary);
+
+		& a {
+			color: inherit;
+		}
 	}
 
 	.back-link {

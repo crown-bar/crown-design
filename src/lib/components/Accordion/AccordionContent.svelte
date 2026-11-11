@@ -18,12 +18,14 @@
 		overflow: hidden;
 	}
 
+	/* Height is the meaning here, so it animates. Content fades with it so text
+	   never appears clipped mid-line. Collapse runs ~2/3 of the expand. */
 	:global(.accordion-content[data-state='open']) {
 		animation: accordion-open var(--duration-normal) var(--ease-out);
 	}
 
 	:global(.accordion-content[data-state='closed']) {
-		animation: accordion-close var(--duration-normal) var(--ease-out);
+		animation: accordion-close var(--duration-fast) var(--ease-standard);
 	}
 
 	.accordion-content-inner {
@@ -37,18 +39,22 @@
 	@keyframes accordion-open {
 		from {
 			height: 0;
+			opacity: 0;
 		}
 		to {
 			height: var(--bits-accordion-content-height);
+			opacity: 1;
 		}
 	}
 
 	@keyframes accordion-close {
 		from {
 			height: var(--bits-accordion-content-height);
+			opacity: 1;
 		}
 		to {
 			height: 0;
+			opacity: 0;
 		}
 	}
 </style>

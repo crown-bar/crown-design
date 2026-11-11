@@ -26,10 +26,15 @@ Brand: strict black & white with warm neutrals, sharp radii (4px default), hairl
 - `fonts.css` — Tiempos Fine `@font-face` (12 weights)
 - `colors.css` — color tokens + dark mode (`[data-theme="dark"]`)
 - `typography.css` — type scale, weights, line heights, letter spacing
-- `spacing.css` — spacing, radii, shadows, motion, z-index
+- `spacing.css` — spacing, radii, shadows, motion tokens, z-index (+ reduced-motion overrides)
+- `motion.css` — shared keyframes (define-only), e.g. the floating-panel enter `--crown-panel-enter`
 - `base.css` — opt-in resets + display/eyebrow utility classes
 
 Z-index layer order: `--z-base` < `--z-sticky` < `--z-overlay` < `--z-modal` (Dialog, Sheet) < `--z-popover` (every portalled floating panel — Select, Combobox, Menu, Popover, Tooltip, TagsInput, date/time picker dropdowns) < `--z-toast`. Any new floating panel must use `--z-popover`, never `--z-overlay` or a `calc()` off `--z-modal` — panels are portalled to `<body>` and must sit above modals to work inside a Dialog/Sheet. Bits UI copies the panel's computed z-index onto its floating wrapper, so setting it on the panel is enough.
+
+Motion tokens (in `spacing.css`): easings `--ease-standard` / `--ease-out` (enters) / `--ease-in` (exits) / `--ease-emphasis` / `--ease-spring` (tiny overshoot, small tactile confirmations only — check, switch thumb, radio dot; never panels); durations `--duration-instant|fast|normal|slow|slower`; distances `--motion-shift-sm|md|lg`, `--motion-scale-in`, `--motion-press`. Under `prefers-reduced-motion` the distance/scale tokens collapse to 0/1 so animations built from them degrade to crossfades automatically — continuous animations (spinners, shimmer, indeterminate bars) still need their own media guard. Motion must be functional (clarify state, origin, direction or confirm an action), never decorative; exits run ~2/3 of the enter duration; nothing visible at mount animates in; focus rings never transition.
+
+Floating-panel enter is a **keyframe animation**, not a `data-starting-style` transition: put `transform-origin: var(--bits-floating-transform-origin); animation: var(--crown-panel-enter);` on the panel and a `[data-ending-style]` rule with an opacity/scale transition (`--duration-fast`, `--ease-in`, `animation: none`). Reason: Bits reports the *requested* `data-side` until Floating UI has positioned the panel, so a transition locks in the wrong drift direction whenever the panel flips; swapping the keyframe name restarts it correctly.
 
 Always use existing Crown token names (`--action-primary`, `--surface-card`, `--text-primary`, `--border-default`, `--radius-sm`, `--duration-fast`, etc.) — never invent new ones.
 
@@ -48,8 +53,8 @@ Always use existing Crown token names (`--action-primary`, `--surface-card`, `--
 
 Primitives: Button, Badge, Avatar, Separator
 Form: Label, Input, Textarea, Checkbox, Switch, Slider, RadioGroup, Select
-Feedback: Alert, Toast, Spinner, Progress
-Overlay: Dialog, Tooltip, Menu
+Feedback: Alert, Toast, Toaster (+ imperative `toast()` / `toast.dismiss()`; mount one `<Toaster />` per app), Spinner, Progress (`value={null}` = indeterminate), Skeleton
+Overlay: Dialog, Sheet, Popover, Tooltip (wrap groups in `Tooltip.Provider` for skip-delay), Menu
 Navigation: Tabs
 Layout: Card, Accordion, SplitPanel
 Date/Time: Calendar, DateField, TimeField, DatePicker, DateRangePicker, TimePicker, DateTimePicker, DateTimeRangePicker
@@ -60,6 +65,7 @@ This list drifts — verify against `src/lib/index.ts` and `src/lib/components/`
 
 - `src/routes/+page.svelte` — kitchen-sink demo of components
 - `src/routes/colors/+page.svelte` — color token preview
+- `src/routes/lab/{overlays,forms,datetime,feedback}/+page.svelte` — motion lab pages for exercising animations
 
 These are dev-only preview pages, not part of the published package.
 

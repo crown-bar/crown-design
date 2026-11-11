@@ -58,6 +58,13 @@
 		color: var(--text-secondary);
 	}
 
+	/* Reduced motion: keep turning (a frozen ring reads as stalled), but slower. */
+	@media (prefers-reduced-motion: reduce) {
+		.spinner-ring {
+			animation-duration: 1.6s;
+		}
+	}
+
 	@keyframes spinner-spin {
 		to {
 			transform: rotate(360deg);

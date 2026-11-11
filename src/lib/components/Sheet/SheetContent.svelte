@@ -82,12 +82,17 @@
 		backdrop-filter: blur(2px);
 
 		opacity: 1;
-		transition: opacity var(--duration-fast) var(--ease-out);
+		transition: opacity var(--duration-slow) var(--ease-out);
 	}
 
 	:global(.sheet-overlay[data-starting-style]),
 	:global(.sheet-overlay[data-ending-style]) {
 		opacity: 0;
+	}
+
+	:global(.sheet-overlay[data-ending-style]) {
+		transition-duration: var(--duration-normal);
+		transition-timing-function: var(--ease-in);
 	}
 
 	:global(.sheet-content) {
@@ -99,7 +104,8 @@
 		background: var(--surface-card);
 		box-shadow: var(--shadow-xl);
 
-		transition: translate var(--duration-normal) var(--ease-standard);
+		/* Slides in from its edge, decelerating; leaves faster, accelerating. */
+		transition: translate var(--duration-slow) var(--ease-emphasis);
 
 		&:focus-visible {
 			outline: none;
@@ -164,6 +170,11 @@
 	:global(.sheet-content--bottom[data-starting-style]),
 	:global(.sheet-content--bottom[data-ending-style]) {
 		translate: 0 100%;
+	}
+
+	:global(.sheet-content[data-ending-style]) {
+		transition-duration: var(--duration-normal);
+		transition-timing-function: var(--ease-in);
 	}
 
 	:global(.sheet-close) {

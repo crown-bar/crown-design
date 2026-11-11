@@ -49,10 +49,13 @@
 		font-size: var(--size-sm);
 		color: var(--text-primary);
 
-		transition: background var(--duration-fast) var(--ease-standard);
+		/* Highlight lands instantly (keeps keyboard nav crisp) and trails off
+		   quickly as the pointer moves on. */
+		transition: background-color var(--duration-fast) var(--ease-standard);
 
 		&[data-highlighted] {
 			background: var(--surface-hover);
+			transition-duration: 0s;
 		}
 
 		&[data-disabled] {

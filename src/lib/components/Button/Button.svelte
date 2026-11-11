@@ -78,12 +78,15 @@
 			transition:
 				background-position var(--duration-normal) var(--ease-emphasis),
 				border-color var(--duration-fast) var(--ease-standard),
-				box-shadow var(--duration-fast) var(--ease-emphasis);
+				box-shadow var(--duration-fast) var(--ease-emphasis),
+				transform var(--duration-fast) var(--ease-out);
 		}
 
+		/* Press: instant scale-down so the click registers under the finger;
+		   the hover/rest transitions above ease it back out on release. */
 		&:active:not(:disabled) {
-			transform: scale(0.97);
-			transition-duration: 80ms;
+			transform: scale(var(--motion-press));
+			transition-duration: var(--duration-instant);
 		}
 
 		&:focus-visible {

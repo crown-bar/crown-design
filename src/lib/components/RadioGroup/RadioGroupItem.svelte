@@ -41,7 +41,8 @@
 			border-radius: 50%;
 			background: var(--radio-accent, var(--action-primary));
 			scale: 0;
-			transition: scale var(--duration-fast) var(--ease-emphasis);
+			/* Exit: quick shrink when another option takes the selection. */
+			transition: scale var(--duration-fast) var(--ease-in);
 		}
 
 		&:hover:not(:global(:disabled)) {
@@ -63,7 +64,9 @@
 		}
 	}
 
+	/* Enter: the dot springs in with a hair of overshoot to confirm the pick. */
 	:global(.radio-item[data-state='checked'])::after {
 		scale: 1;
+		transition: scale var(--duration-normal) var(--ease-spring);
 	}
 </style>

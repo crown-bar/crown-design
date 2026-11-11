@@ -34,12 +34,22 @@
 		box-shadow: var(--shadow-md);
 		pointer-events: none;
 
-		opacity: 1;
-		transition: opacity var(--duration-fast) var(--ease-standard);
+		/* Quick fade with a tiny drift away from the trigger — the shared panel
+		   enter from styles/motion.css, compressed to --duration-fast. When the
+		   pointer moves between tooltips inside the skip-delay window Bits marks
+		   the content 'instant-open' and it appears without animating. */
+		transform-origin: var(--bits-floating-transform-origin);
+		animation: var(--crown-panel-enter);
+		animation-duration: var(--duration-fast);
 	}
 
-	:global(.tooltip-content[data-starting-style]),
+	:global(.tooltip-content[data-state='instant-open']) {
+		animation: none;
+	}
+
 	:global(.tooltip-content[data-ending-style]) {
 		opacity: 0;
+		animation: none;
+		transition: opacity var(--duration-instant) var(--ease-in);
 	}
 </style>

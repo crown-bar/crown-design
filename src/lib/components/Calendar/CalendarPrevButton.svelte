@@ -39,11 +39,17 @@
 
 		transition:
 			background var(--duration-fast) var(--ease-standard),
-			border-color var(--duration-fast) var(--ease-standard);
+			border-color var(--duration-fast) var(--ease-standard),
+			scale var(--duration-fast) var(--ease-standard);
 
 		& svg {
 			width: 14px;
 			height: 14px;
+		}
+
+		&:active:not([data-disabled]) {
+			scale: var(--motion-press);
+			transition-duration: var(--duration-instant);
 		}
 
 		&:hover:not([data-disabled]) {

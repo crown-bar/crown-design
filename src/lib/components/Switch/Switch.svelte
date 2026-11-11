@@ -69,7 +69,9 @@
 		box-shadow: var(--shadow-xs);
 
 		translate: 0 0;
-		transition: translate var(--duration-normal) var(--ease-standard);
+		/* Spring carries a hair of overshoot so the thumb "lands" — a tactile
+		   confirmation. Under reduced motion the token falls back to standard. */
+		transition: translate var(--duration-slow) var(--ease-spring);
 
 		&[data-state='checked'] {
 			translate: 18px 0;

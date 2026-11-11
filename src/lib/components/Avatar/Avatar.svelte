@@ -24,6 +24,29 @@
 	);
 
 	const fontSize = $derived(Math.round(size * 0.4));
+
+	// Fade the photo in once it has decoded instead of letting it pop/paint in
+	// strips. Images already loaded at mount (cache, SSR) show without a fade;
+	// a broken src falls back to initials.
+	let img = $state<HTMLImageElement | null>(null);
+	let pending = $state(false);
+	let failed = $state(false);
+
+	$effect.pre(() => {
+		void src;
+		failed = false;
+	});
+
+	$effect(() => {
+		void src;
+		if (!img) return;
+		if (img.complete) {
+			pending = false;
+			if (img.naturalWidth === 0) failed = true;
+		} else {
+			pending = true;
+		}
+	});
 </script>
 
 <span
@@ -33,8 +56,16 @@
 	style:font-size="{fontSize}px"
 	{...rest}
 >
-	{#if src}
-		<img src={src} alt={name} class="avatar-img" />
+	{#if src && !failed}
+		<img
+			bind:this={img}
+			{src}
+			alt={name}
+			class="avatar-img"
+			data-pending={pending ? true : undefined}
+			onload={() => (pending = false)}
+			onerror={() => (failed = true)}
+		/>
 	{:else}
 		{initials}
 	{/if}
@@ -69,5 +100,10 @@
 		height: 100%;
 		object-fit: cover;
 		display: block;
+		transition: opacity var(--duration-normal) var(--ease-out);
+	}
+
+	.avatar-img[data-pending] {
+		opacity: 0;
 	}
 </style>

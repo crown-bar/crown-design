@@ -66,4 +66,9 @@
 	:global(.tabs-trigger[data-orientation='vertical'][data-state='active']) {
 		border-right-color: var(--action-primary);
 	}
+
+	/* Once the list's sliding indicator has measured, it draws the active line. */
+	:global(.tabs-list[data-indicator] .tabs-trigger[data-state='active']) {
+		border-color: transparent;
+	}
 </style>

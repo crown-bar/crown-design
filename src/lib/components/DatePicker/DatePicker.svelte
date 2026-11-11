@@ -6,6 +6,7 @@
 	import CalendarPrevButton from '../Calendar/CalendarPrevButton.svelte';
 	import CalendarNextButton from '../Calendar/CalendarNextButton.svelte';
 	import CalendarGrid from '../Calendar/CalendarGrid.svelte';
+	import CalendarMonths from '../Calendar/CalendarMonths.svelte';
 
 	type Size = 'sm' | 'md' | 'lg';
 
@@ -79,9 +80,11 @@
 						<CalendarHeading />
 						<CalendarNextButton />
 					</CalendarHeader>
-					{#each months as month (month.value.toString())}
-						<CalendarGrid {month} {weekdays} />
-					{/each}
+					<CalendarMonths {months}>
+						{#each months as month (month.value.toString())}
+							<CalendarGrid {month} {weekdays} />
+						{/each}
+					</CalendarMonths>
 				{/snippet}
 			</DatePickerPrimitive.Calendar>
 		</DatePickerPrimitive.Content>
@@ -143,17 +146,19 @@
 		padding: var(--space-4);
 		z-index: var(--z-popover);
 
-		opacity: 1;
-		scale: 1;
-		transition:
-			opacity var(--duration-fast) var(--ease-out),
-			scale var(--duration-fast) var(--ease-out);
+		/* Panel motion — shared enter in styles/motion.css (keyframes, so a
+		   panel that flips side drifts from the side it actually landed on). */
+		transform-origin: var(--bits-floating-transform-origin);
+		animation: var(--crown-panel-enter);
 	}
 
-	:global(.date-picker-content[data-starting-style]),
 	:global(.date-picker-content[data-ending-style]) {
 		opacity: 0;
-		scale: 0.96;
+		scale: calc((1 + var(--motion-scale-in)) / 2);
+		animation: none;
+		transition:
+			opacity var(--duration-fast) var(--ease-in),
+			scale var(--duration-fast) var(--ease-in);
 	}
 
 	:global(.date-field) {

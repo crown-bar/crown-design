@@ -6,6 +6,7 @@
 	import CalendarPrevButton from './CalendarPrevButton.svelte';
 	import CalendarNextButton from './CalendarNextButton.svelte';
 	import CalendarGrid from './CalendarGrid.svelte';
+	import CalendarMonths from './CalendarMonths.svelte';
 
 	interface Props {
 		value?: DateValue;
@@ -52,11 +53,11 @@
 			<CalendarHeading />
 			<CalendarNextButton />
 		</CalendarHeader>
-		<div class="calendar-months">
+		<CalendarMonths {months}>
 			{#each months as month (month.value.toString())}
 				<CalendarGrid {month} {weekdays} />
 			{/each}
-		</div>
+		</CalendarMonths>
 	{/snippet}
 </CalendarPrimitive.Root>
 
@@ -69,10 +70,5 @@
 		border: var(--border-hairline) solid var(--border-default);
 		border-radius: var(--radius-md);
 		padding: var(--space-4);
-	}
-
-	.calendar-months {
-		display: flex;
-		gap: var(--space-6);
 	}
 </style>

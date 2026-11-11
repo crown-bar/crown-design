@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
+	import { cubicOut } from 'svelte/easing';
 
 	type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
@@ -26,9 +27,29 @@
 		children,
 		...rest
 	}: Props = $props();
+
+	// Gentle entrance for alerts that appear in response to something (form
+	// errors, async results). Svelte skips intros during hydration and for
+	// content created with its parent, so alerts present on load never animate.
+	function reveal(node: Element) {
+		const style = getComputedStyle(node);
+		const shift = parseFloat(style.getPropertyValue('--motion-shift-sm')) || 0;
+		const raw = style.getPropertyValue('--duration-normal').trim();
+		const duration = raw.endsWith('ms') ? parseFloat(raw) : parseFloat(raw) * 1000 || 200;
+		return {
+			duration,
+			easing: cubicOut,
+			css: (t: number) => `opacity: ${t}; translate: 0 ${(t - 1) * shift}px;`
+		};
+	}
 </script>
 
-<div role="alert" class="alert alert--{tone}{className ? ' ' + className : ''}" {...rest}>
+<div
+	role="alert"
+	class="alert alert--{tone}{className ? ' ' + className : ''}"
+	in:reveal
+	{...rest}
+>
 	{#if icon}
 		<span class="alert-icon">{@render icon()}</span>
 	{/if}

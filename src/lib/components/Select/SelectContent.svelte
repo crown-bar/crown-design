@@ -31,16 +31,18 @@
 		min-width: var(--bits-floating-anchor-width);
 		z-index: var(--z-popover);
 
-		opacity: 1;
-		scale: 1;
-		transition:
-			opacity var(--duration-fast) var(--ease-out),
-			scale var(--duration-fast) var(--ease-out);
+		/* Panel motion — shared enter in styles/motion.css (keyframes, so a
+		   panel that flips side drifts from the side it actually landed on). */
+		transform-origin: var(--bits-floating-transform-origin);
+		animation: var(--crown-panel-enter);
 	}
 
-	:global(.select-content[data-starting-style]),
 	:global(.select-content[data-ending-style]) {
 		opacity: 0;
-		scale: 0.96;
+		scale: calc((1 + var(--motion-scale-in)) / 2);
+		animation: none;
+		transition:
+			opacity var(--duration-fast) var(--ease-in),
+			scale var(--duration-fast) var(--ease-in);
 	}
 </style>

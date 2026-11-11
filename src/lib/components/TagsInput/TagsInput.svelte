@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { Popover, Portal } from 'bits-ui';
 	import Tag from '../Tag/Tag.svelte';
+	import { chipIn, chipOut, chipFlip } from '../Tag/chipMotion';
 
 	type Size = 'sm' | 'md' | 'lg';
 	type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'solid';
@@ -212,9 +213,12 @@
 		onclick={openOnFieldClick}
 	>
 		{#each value as v (v)}
-			<Tag {tone} {variant} onremove={disabled ? undefined : () => removeTag(v)}>
-				{labelFor(v)}
-			</Tag>
+			<!-- Wrapper element: animate:/transition: directives need a DOM node, not a component. -->
+			<span class="tags-input-chip" in:chipIn out:chipOut animate:chipFlip>
+				<Tag {tone} {variant} onremove={disabled ? undefined : () => removeTag(v)}>
+					{labelFor(v)}
+				</Tag>
+			</span>
 		{/each}
 		<input
 			bind:this={inputEl}
@@ -348,7 +352,12 @@
 		cursor: not-allowed;
 	}
 
-	:global(.tags-input-text) {
+	:global(.tags-input-chip) {
+		display: inline-flex;
+		flex: none;
+	}
+
+		:global(.tags-input-text) {
 		flex: 1 1 80px;
 		min-width: 60px;
 		height: 22px;
@@ -415,17 +424,19 @@
 		min-width: var(--bits-floating-anchor-width);
 		max-height: 240px;
 
-		opacity: 1;
-		scale: 1;
-		transition:
-			opacity var(--duration-fast) var(--ease-out),
-			scale var(--duration-fast) var(--ease-out);
+		/* Panel motion — shared enter in styles/motion.css (keyframes, so a
+		   panel that flips side drifts from the side it actually landed on). */
+		transform-origin: var(--bits-floating-transform-origin);
+		animation: var(--crown-panel-enter);
 	}
 
-	:global(.tags-input-content[data-starting-style]),
 	:global(.tags-input-content[data-ending-style]) {
 		opacity: 0;
-		scale: 0.96;
+		scale: calc((1 + var(--motion-scale-in)) / 2);
+		animation: none;
+		transition:
+			opacity var(--duration-fast) var(--ease-in),
+			scale var(--duration-fast) var(--ease-in);
 	}
 
 	:global(.tags-input-list) {

@@ -49,16 +49,50 @@
   --z-popover: 1100;
   --z-toast:   1500;
 
-  /* Motion */
+  /* Motion — refined, restrained, functional.
+     Enter with --ease-out (decelerate in), exit faster with --ease-in.
+     State changes on the spot use --ease-standard. --ease-spring carries a
+     barely-there overshoot for tactile confirmations (check, toggle, select)
+     — use sparingly, never on large surfaces.
+     Exits should run roughly 2/3 of the matching enter duration. */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasis: cubic-bezier(0.3, 0, 0, 1);
   --ease-out:      cubic-bezier(0, 0, 0.2, 1);
-  --duration-fast:   120ms;
-  --duration-normal: 200ms;
-  --duration-slow:   320ms;
+  --ease-in:       cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring:   linear(0, 0.157 4.6%, 0.48 10.4%, 0.794 17.4%, 0.936 22%, 1.04 27.7%, 1.07 32.5%, 1.064 37.3%, 1.023 47.9%, 0.998 60.5%, 1);
+  --duration-instant: 80ms;
+  --duration-fast:    120ms;
+  --duration-normal:  200ms;
+  --duration-slow:    320ms;
+  --duration-slower:  480ms;
+
+  /* Motion distances — how far things travel / how much they scale.
+     Collapse to zero under reduced motion so every animation degrades to a
+     plain crossfade without per-component media queries. */
+  --motion-shift-sm:  4px;   /* floating panels: popover, menu, tooltip */
+  --motion-shift-md:  8px;   /* toasts, inline reveals */
+  --motion-shift-lg:  16px;  /* sheets peek, larger surfaces */
+  --motion-scale-in:  0.96;  /* dialog / panel scale-from */
+  --motion-press:     0.97;  /* :active press scale on small controls */
 
   /* Layout */
   --container-max: 1200px;
   --sidebar-width: 264px;
   --header-height: 60px;
+}
+
+/* Reduced motion: keep opacity/colour feedback, drop travel, scale and
+   long durations. Components that use the --motion-* tokens get this for free;
+   continuous animations (spinners, shimmer) still need their own guard. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease-spring:     var(--ease-standard);
+    --duration-slow:   var(--duration-normal);
+    --duration-slower: var(--duration-normal);
+    --motion-shift-sm: 0px;
+    --motion-shift-md: 0px;
+    --motion-shift-lg: 0px;
+    --motion-scale-in: 1;
+    --motion-press:    1;
+  }
 }

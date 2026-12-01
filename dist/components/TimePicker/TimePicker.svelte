@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import { onMount, tick } from 'svelte';
 	import { Popover, Portal } from 'bits-ui';
 	import { Time } from '@internationalized/date';
@@ -17,7 +18,15 @@
 		step?: number;
 		hourCycle?: 12 | 24;
 		id?: string;
+		/** Forwarded to the text input (FormField wires these). */
+		'aria-describedby'?: string;
+		'aria-required'?: boolean;
+		'aria-labelledby'?: string;
 		class?: string;
+		/** Accessible name of the time-list button. */
+		triggerLabel?: string;
+		/** Accessible name of the time list. */
+		listLabel?: string;
 	}
 
 	let {
@@ -30,6 +39,11 @@
 		step = 30,
 		hourCycle = 24,
 		id,
+		'aria-describedby': ariaDescribedby,
+		'aria-required': ariaRequired,
+		'aria-labelledby': ariaLabelledby,
+		triggerLabel = labels.openTimeList,
+		listLabel = labels.timeOptions,
 		class: className = ''
 	}: Props = $props();
 
@@ -164,6 +178,10 @@
 		class="time-picker-native time-picker-native--{size}{className ? ' ' + className : ''}"
 		{disabled}
 		{id}
+		aria-describedby={ariaDescribedby}
+		aria-labelledby={ariaLabelledby}
+		aria-required={ariaRequired || undefined}
+		aria-invalid={invalid || undefined}
 		value={value ? `${value.hour.toString().padStart(2, '0')}:${value.minute.toString().padStart(2, '0')}` : ''}
 		oninput={(e) => {
 			const raw = e.currentTarget.value;
@@ -194,6 +212,10 @@
 				size={hourCycle === 24 ? 5 : 8}
 				{disabled}
 				{id}
+				aria-describedby={ariaDescribedby}
+				aria-labelledby={ariaLabelledby}
+				aria-required={ariaRequired || undefined}
+				aria-invalid={invalid || undefined}
 				{placeholder}
 				bind:value={textValue}
 				onkeydown={handleKeydown}
@@ -203,7 +225,7 @@
 			<Popover.Trigger
 				class="time-picker-trigger"
 				disabled={disabled || undefined}
-				aria-label="Open time list"
+				aria-label={triggerLabel}
 				tabindex={-1}
 			>
 				<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -221,7 +243,7 @@
 				onOpenAutoFocus={(e) => e.preventDefault()}
 				onCloseAutoFocus={(e) => e.preventDefault()}
 			>
-				<ul class="time-picker-list" bind:this={listEl} role="listbox" aria-label="Time options">
+				<ul class="time-picker-list" bind:this={listEl} role="listbox" aria-label={listLabel}>
 					{#each options as option, i (minutesOf(option))}
 						<li>
 							<button
@@ -252,7 +274,7 @@
 		width: fit-content;
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: var(--radius-sm);
 		padding: 0 var(--space-2) 0 var(--space-3);
 
@@ -261,18 +283,17 @@
 		font-size: var(--size-md);
 		color: var(--text-primary);
 
-		transition:
-			border-color var(--duration-fast) var(--ease-standard),
-			box-shadow var(--duration-fast) var(--ease-standard);
+		transition: border-color var(--duration-fast) var(--ease-standard);
 
 		&:hover:not(.time-picker--disabled):not(:disabled) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:has(:focus-visible),
 		&:focus-visible {
-			border-color: var(--border-strong);
-			box-shadow: 0 0 0 3px var(--surface-active);
+			border-color: var(--border-control-hover);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 1px;
 		}
 	}
 
@@ -281,7 +302,7 @@
 
 		&:has(:focus-visible) {
 			border-color: var(--status-danger-fg);
-			box-shadow: 0 0 0 3px var(--status-danger-bg);
+			outline-color: var(--status-danger-fg);
 		}
 	}
 
@@ -294,17 +315,17 @@
 
 	:global(.time-picker--sm),
 	:global(.time-picker-native--sm) {
-		height: 32px;
+		height: var(--control-height-sm);
 	}
 
 	:global(.time-picker--md),
 	:global(.time-picker-native--md) {
-		height: 40px;
+		height: var(--control-height-md);
 	}
 
 	:global(.time-picker--lg),
 	:global(.time-picker-native--lg) {
-		height: 48px;
+		height: var(--control-height-lg);
 	}
 
 	:global(.time-picker-text) {
@@ -321,7 +342,7 @@
 		color: var(--text-primary);
 
 		&::placeholder {
-			color: var(--text-secondary);
+			color: var(--text-tertiary);
 		}
 
 		&:disabled {
@@ -359,7 +380,7 @@
 
 		&:disabled {
 			cursor: not-allowed;
-			opacity: 0.45;
+			opacity: var(--opacity-disabled);
 		}
 	}
 
@@ -375,17 +396,19 @@
 		min-width: var(--bits-floating-anchor-width);
 		max-height: 240px;
 
-		opacity: 1;
-		scale: 1;
-		transition:
-			opacity var(--duration-fast) var(--ease-out),
-			scale var(--duration-fast) var(--ease-out);
+		/* Panel motion — shared enter in styles/motion.css (keyframes, so a
+		   panel that flips side drifts from the side it actually landed on). */
+		transform-origin: var(--bits-floating-transform-origin);
+		animation: var(--crown-panel-enter);
 	}
 
-	:global(.time-picker-content[data-starting-style]),
 	:global(.time-picker-content[data-ending-style]) {
 		opacity: 0;
-		scale: 0.96;
+		scale: calc((1 + var(--motion-scale-in)) / 2);
+		animation: none;
+		transition:
+			opacity var(--duration-fast) var(--ease-in),
+			scale var(--duration-fast) var(--ease-in);
 	}
 
 	:global(.time-picker-list) {
@@ -425,6 +448,30 @@
 	@media (pointer: coarse) {
 		:global(.time-picker-text) {
 			font-size: var(--size-md);
+		}
+	}
+
+	/* Touch: grow the hit area to 44×44 without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.time-picker-trigger) {
+			position: relative;
+		}
+
+		:global(.time-picker-trigger::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
+		}
+	}
+
+	/* Touch: option rows reach the touch target. */
+	@media (pointer: coarse) {
+		:global(.time-picker-option) {
+			min-height: var(--touch-target);
 		}
 	}
 </style>

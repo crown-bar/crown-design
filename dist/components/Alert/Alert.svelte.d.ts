@@ -11,6 +11,8 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
     action?: Snippet;
     /** When provided, renders a dismiss control. */
     onclose?: () => void;
+    /** Accessible name of the close button. */
+    closeLabel?: string;
 }
 declare const Alert: import("svelte").Component<Props, {}, "">;
 type Alert = ReturnType<typeof Alert>;

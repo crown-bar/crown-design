@@ -3,6 +3,7 @@
 	import type { CalendarDate, DateValue } from '@internationalized/date';
 	import DatePicker from '../DatePicker/DatePicker.svelte';
 	import TimePicker from '../TimePicker/TimePicker.svelte';
+	import { labels } from '../../labels.js';
 
 	type Size = 'sm' | 'md' | 'lg';
 
@@ -14,6 +15,16 @@
 		disabled?: boolean;
 		size?: Size;
 		class?: string;
+		/** Id of the date input (FormField's label points here). */
+		id?: string;
+		/** Danger border + aria-invalid. Pair with FormField's error text. */
+		invalid?: boolean;
+		'aria-describedby'?: string;
+		'aria-labelledby'?: string;
+		'aria-required'?: boolean;
+		/** Names of the two parts, read after the field label. */
+		dateLabel?: string;
+		timeLabel?: string;
 	}
 
 	let {
@@ -23,8 +34,20 @@
 		maxValue,
 		disabled = false,
 		size = 'md',
-		class: className = ''
+		class: className = '',
+		id,
+		invalid = false,
+		'aria-describedby': ariaDescribedby,
+		'aria-labelledby': ariaLabelledby,
+		'aria-required': ariaRequired,
+		dateLabel = labels.date,
+		timeLabel = labels.time
 	}: Props = $props();
+
+	const uid = $props.id();
+	const dateNameId = `datetime-${uid}-date`;
+	const timeNameId = `datetime-${uid}-time`;
+	const labelPrefix = $derived(ariaLabelledby ? ariaLabelledby + ' ' : '');
 
 	const dateValue = $derived(value ? toCalendarDate(value) : undefined);
 	const timeValue = $derived(value ? toTime(value) : undefined);
@@ -45,7 +68,14 @@
 </script>
 
 <div class="datetime-picker datetime-picker--{size}{className ? ' ' + className : ''}">
+	<span id={dateNameId} class="datetime-sr">{dateLabel}</span>
+	<span id={timeNameId} class="datetime-sr">{timeLabel}</span>
 	<DatePicker
+		{id}
+		{invalid}
+		aria-describedby={ariaDescribedby}
+		aria-labelledby="{labelPrefix}{dateNameId}"
+		aria-required={ariaRequired}
 		value={dateValue}
 		onValueChange={handleDateChange}
 		{minValue}
@@ -55,6 +85,11 @@
 		class="datetime-picker-date"
 	/>
 	<TimePicker
+		id={id ? `${id}-time` : undefined}
+		{invalid}
+		aria-describedby={ariaDescribedby}
+		aria-labelledby="{labelPrefix}{timeNameId}"
+		aria-required={ariaRequired}
 		value={timeValue}
 		onValueChange={handleTimeChange}
 		{disabled}
@@ -64,6 +99,15 @@
 </div>
 
 <style>
+	/* Visually hidden, still read: names the parts of a composite field. */
+	.datetime-sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
 	.datetime-picker {
 		display: flex;
 		align-items: stretch;

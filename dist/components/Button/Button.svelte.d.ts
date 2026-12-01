@@ -12,6 +12,12 @@ interface Props extends HTMLButtonAttributes {
     color?: string;
     /** Override border radius. */
     radius?: string;
+    /** Render as a link with button styling. */
+    href?: string;
+    target?: string;
+    rel?: string;
+    /** Show a spinner and block clicks while keeping the button's width. */
+    loading?: boolean;
 }
 declare const Button: import("svelte").Component<Props, {}, "">;
 type Button = ReturnType<typeof Button>;

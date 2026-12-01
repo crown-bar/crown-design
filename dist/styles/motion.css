@@ -1,0 +1,41 @@
+/* The Crown Bar — Motion primitives
+   Shared keyframes built from the motion tokens in spacing.css. Define-only:
+   nothing here animates unless a component opts in.
+
+   Floating panels (Popover, Menu, Select, Combobox, TagsInput, Tooltip,
+   date/time pickers) use `animation: var(--crown-panel-enter)` for their
+   enter. It is a keyframe animation rather than a data-starting-style
+   transition on purpose: Bits UI reports the *requested* side until Floating UI
+   has positioned the panel (it is kept off-screen meanwhile). A transition
+   would lock in the pre-flip direction; swapping the animation name restarts
+   the drift in the side the panel actually landed on. */
+
+[data-side='bottom'] { --crown-panel-drift: crown-panel-drift-bottom; }
+[data-side='top']    { --crown-panel-drift: crown-panel-drift-top; }
+[data-side='right']  { --crown-panel-drift: crown-panel-drift-right; }
+[data-side='left']   { --crown-panel-drift: crown-panel-drift-left; }
+
+[data-side] {
+  --crown-panel-enter:
+    crown-panel-fade var(--duration-fast) var(--ease-out),
+    var(--crown-panel-drift) var(--duration-normal) var(--ease-out);
+}
+
+@keyframes crown-panel-fade {
+  from { opacity: 0; }
+}
+
+/* Drift a few px away from the trigger while growing from its edge.
+   0.98 = half of --motion-scale-in's travel; both collapse under reduced motion. */
+@keyframes crown-panel-drift-bottom {
+  from { translate: 0 calc(-1 * var(--motion-shift-sm)); scale: calc((1 + var(--motion-scale-in)) / 2); }
+}
+@keyframes crown-panel-drift-top {
+  from { translate: 0 var(--motion-shift-sm); scale: calc((1 + var(--motion-scale-in)) / 2); }
+}
+@keyframes crown-panel-drift-right {
+  from { translate: calc(-1 * var(--motion-shift-sm)) 0; scale: calc((1 + var(--motion-scale-in)) / 2); }
+}
+@keyframes crown-panel-drift-left {
+  from { translate: var(--motion-shift-sm) 0; scale: calc((1 + var(--motion-scale-in)) / 2); }
+}

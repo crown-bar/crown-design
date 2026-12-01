@@ -22,7 +22,16 @@ interface Props {
     tone?: Tone;
     variant?: Variant;
     id?: string;
+    /** Forwarded to the text input (FormField wires these). */
+    'aria-describedby'?: string;
+    'aria-required'?: boolean;
     class?: string;
+    /** Accessible name of the suggestions button. */
+    triggerLabel?: string;
+    /** Accessible name of the suggestion list. */
+    listLabel?: string;
+    /** Text of the row that creates a new tag from the typed value. */
+    createLabel?: (value: string) => string;
 }
 declare const TagsInput: import("svelte").Component<Props, {}, "value">;
 type TagsInput = ReturnType<typeof TagsInput>;

@@ -5,15 +5,25 @@
 	interface Props extends ComponentProps<typeof SwitchPrimitive.Root> {
 		/** Override the accent color. */
 		color?: string;
+		/** Mark as invalid: danger border + aria-invalid. Pair with FormField's error text — colour alone never carries the message. */
+		invalid?: boolean;
 	}
 
-	let { checked = $bindable(false), color, class: className = '', ...rest }: Props = $props();
+	let {
+		checked = $bindable(false),
+		color,
+		invalid = false,
+		class: className = '',
+		...rest
+	}: Props = $props();
 </script>
 
 <SwitchPrimitive.Root
 	bind:checked
 	class="switch{className ? ' ' + className : ''}"
 	style={color ? `--switch-accent: ${color}` : undefined}
+	aria-invalid={invalid || undefined}
+	data-invalid={invalid ? true : undefined}
 	{...rest}
 >
 	<SwitchPrimitive.Thumb class="switch-thumb" />
@@ -28,7 +38,7 @@
 		height: 22px;
 		padding: 3px;
 
-		background: var(--border-default);
+		background: var(--border-control);
 		border: none;
 		border-radius: var(--radius-pill);
 		cursor: pointer;
@@ -36,7 +46,7 @@
 		transition: background-color var(--duration-fast) var(--ease-standard);
 
 		&:hover:not(:global(:disabled)) {
-			background: var(--border-strong);
+			background: var(--border-control-hover);
 		}
 
 		&:focus-visible {
@@ -45,7 +55,7 @@
 		}
 
 		&:disabled {
-			opacity: 0.45;
+			opacity: var(--opacity-disabled);
 			cursor: not-allowed;
 		}
 
@@ -56,6 +66,11 @@
 
 	:global(.switch[data-state='checked']:hover:not(:disabled)) {
 		background: color-mix(in srgb, var(--switch-accent, var(--action-primary)) 85%, var(--crown-black));
+	}
+
+	/* The track has no border, so invalid draws a 1px ring where one would sit. */
+	:global(.switch[data-invalid][data-state='unchecked']) {
+		box-shadow: 0 0 0 1px var(--status-danger-fg);
 	}
 
 	:global(.switch-thumb) {
@@ -69,10 +84,29 @@
 		box-shadow: var(--shadow-xs);
 
 		translate: 0 0;
-		transition: translate var(--duration-normal) var(--ease-standard);
+		/* Spring carries a hair of overshoot so the thumb "lands" — a tactile
+		   confirmation. Under reduced motion the token falls back to standard. */
+		transition: translate var(--duration-slow) var(--ease-spring);
 
 		&[data-state='checked'] {
 			translate: 18px 0;
+		}
+	}
+
+	/* Touch: grow the hit area to --touch-target without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.switch) {
+			position: relative;
+		}
+
+		:global(.switch::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
 		}
 	}
 </style>

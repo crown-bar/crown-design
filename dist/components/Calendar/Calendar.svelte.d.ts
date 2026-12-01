@@ -19,6 +19,6 @@ interface Props {
     locale?: string;
     class?: string;
 }
-declare const Calendar: import("svelte").Component<Props, {}, "value" | "placeholder">;
+declare const Calendar: import("svelte").Component<Props, {}, "placeholder" | "value">;
 type Calendar = ReturnType<typeof Calendar>;
 export default Calendar;

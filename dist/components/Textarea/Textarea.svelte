@@ -33,7 +33,7 @@
 		resize: vertical;
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: var(--input-radius, var(--radius-sm));
 
 		padding: var(--space-2) var(--space-3);
@@ -43,22 +43,20 @@
 		line-height: var(--leading-normal);
 		color: var(--text-primary);
 
-		transition:
-			border-color var(--duration-fast) var(--ease-standard),
-			box-shadow var(--duration-fast) var(--ease-standard);
+		transition: border-color var(--duration-fast) var(--ease-standard);
 
 		&::placeholder {
-			color: var(--text-secondary);
+			color: var(--text-tertiary);
 		}
 
 		&:hover:not(:disabled) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:focus-visible {
-			outline: none;
-			border-color: var(--border-strong);
-			box-shadow: 0 0 0 3px var(--surface-active);
+			border-color: var(--border-control-hover);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 1px;
 		}
 
 		&:disabled {
@@ -79,7 +77,7 @@
 
 	.textarea--invalid:focus-visible {
 		border-color: var(--status-danger-fg);
-		box-shadow: 0 0 0 3px var(--status-danger-bg);
+		outline-color: var(--status-danger-fg);
 	}
 
 	/* iOS Safari zooms the page when focusing text entry under 16px */

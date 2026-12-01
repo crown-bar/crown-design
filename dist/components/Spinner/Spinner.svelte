@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	interface Props extends HTMLAttributes<HTMLSpanElement> {
@@ -18,7 +19,7 @@
 
 <span
 	role="status"
-	aria-label={label ? undefined : 'Loading'}
+	aria-label={label ? undefined : labels.loading}
 	class="spinner{className ? ' ' + className : ''}"
 	style:color
 	{...rest}
@@ -56,6 +57,13 @@
 		font-family: var(--font-sans);
 		font-size: var(--size-sm);
 		color: var(--text-secondary);
+	}
+
+	/* Reduced motion: keep turning (a frozen ring reads as stalled), but slower. */
+	@media (prefers-reduced-motion: reduce) {
+		.spinner-ring {
+			animation-duration: 1.6s;
+		}
 	}
 
 	@keyframes spinner-spin {

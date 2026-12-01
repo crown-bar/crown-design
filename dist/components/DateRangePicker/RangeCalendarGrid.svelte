@@ -59,6 +59,10 @@
 		flex: 1;
 		text-align: center;
 
+		/* Range preview fill follows the pointer; quick fade so it extends and
+		   retracts smoothly instead of blinking cell by cell. */
+		transition: background var(--duration-fast) var(--ease-standard);
+
 		&[data-highlighted] {
 			background: var(--surface-hover);
 		}
@@ -88,7 +92,17 @@
 		color: var(--text-primary);
 		cursor: pointer;
 
-		transition: background var(--duration-fast) var(--ease-standard);
+		/* Press dips in instantly, release settles back with a tiny spring. */
+		transition:
+			background var(--duration-fast) var(--ease-standard),
+			scale var(--duration-normal) var(--ease-spring);
+
+		&:active:not(:global([data-disabled])):not(:global([data-unavailable])) {
+			scale: var(--motion-press);
+			transition:
+				background var(--duration-fast) var(--ease-standard),
+				scale var(--duration-instant) var(--ease-standard);
+		}
 
 		&:hover:not(:global([data-disabled])):not(:global([data-selected])) {
 			background: var(--surface-active);
@@ -96,7 +110,7 @@
 
 		&:focus-visible {
 			outline: none;
-			box-shadow: 0 0 0 2px var(--surface-page), 0 0 0 4px var(--border-strong);
+			box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--focus-ring);
 		}
 
 		&[data-today]:not(:global([data-selected])) {
@@ -133,6 +147,18 @@
 			color: var(--status-danger-fg);
 			text-decoration: line-through;
 			cursor: not-allowed;
+		}
+	}
+
+	/* Touch: 44px day cells (7 × 44 = 308px still fits a 360px phone). */
+	@media (pointer: coarse) {
+		:global(.calendar-head-cell) {
+			width: var(--touch-target);
+		}
+
+		:global(.range-calendar-day) {
+			width: var(--touch-target);
+			height: var(--touch-target);
 		}
 	}
 </style>

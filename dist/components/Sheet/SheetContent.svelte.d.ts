@@ -12,6 +12,8 @@ interface Props extends ComponentProps<typeof SheetPrimitive.Content> {
     size?: number | string;
     /** Renders a built-in dismiss icon in the corner. */
     showClose?: boolean;
+    /** Accessible name of the close button. */
+    closeLabel?: string;
 }
 declare const SheetContent: import("svelte").Component<Props, {}, "">;
 type SheetContent = ReturnType<typeof SheetContent>;

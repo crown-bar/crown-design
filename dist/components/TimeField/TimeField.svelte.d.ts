@@ -5,6 +5,6 @@ interface Props extends Omit<ComponentProps<typeof TimeFieldPrimitive.Root>, 'ch
     size?: Size;
     class?: string;
 }
-declare const TimeField: import("svelte").Component<Props, {}, "value" | "placeholder">;
+declare const TimeField: import("svelte").Component<Props, {}, "placeholder" | "value">;
 type TimeField = ReturnType<typeof TimeField>;
 export default TimeField;

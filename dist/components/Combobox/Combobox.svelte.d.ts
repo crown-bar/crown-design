@@ -23,7 +23,18 @@ interface Props {
     invalid?: boolean;
     size?: Size;
     id?: string;
+    /** Forwarded to the text input (FormField wires these). */
+    'aria-describedby'?: string;
+    'aria-required'?: boolean;
     class?: string;
+    /** Accessible name of a chip's remove button (multiple). */
+    removeLabel?: string;
+    /** Accessible name of the clear button. */
+    clearLabel?: string;
+    /** Accessible name of the open/close button. */
+    triggerLabel?: string;
+    /** Accessible name of the option list. */
+    listLabel?: string;
 }
 declare const Combobox: import("svelte").Component<Props, {}, "value">;
 type Combobox = ReturnType<typeof Combobox>;

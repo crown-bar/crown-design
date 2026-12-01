@@ -7,6 +7,8 @@ interface Props extends HTMLAttributes<HTMLSpanElement> {
     dot?: boolean;
     /** Renders a remove button when provided. */
     onremove?: () => void;
+    /** Accessible name of the remove button. */
+    removeLabel?: string;
 }
 declare const Tag: import("svelte").Component<Props, {}, "">;
 type Tag = ReturnType<typeof Tag>;

@@ -5,6 +5,6 @@ interface Props extends Omit<ComponentProps<typeof DateFieldPrimitive.Root>, 'ch
     size?: Size;
     class?: string;
 }
-declare const DateField: import("svelte").Component<Props, {}, "value" | "placeholder">;
+declare const DateField: import("svelte").Component<Props, {}, "placeholder" | "value">;
 type DateField = ReturnType<typeof DateField>;
 export default DateField;

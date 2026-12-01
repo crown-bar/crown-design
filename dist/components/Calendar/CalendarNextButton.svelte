@@ -39,11 +39,17 @@
 
 		transition:
 			background var(--duration-fast) var(--ease-standard),
-			border-color var(--duration-fast) var(--ease-standard);
+			border-color var(--duration-fast) var(--ease-standard),
+			scale var(--duration-fast) var(--ease-standard);
 
 		& svg {
 			width: 14px;
 			height: 14px;
+		}
+
+		&:active:not([data-disabled]) {
+			scale: var(--motion-press);
+			transition-duration: var(--duration-instant);
 		}
 
 		&:hover:not([data-disabled]) {
@@ -53,14 +59,30 @@
 		}
 
 		&:focus-visible {
-			outline: none;
-			border-color: var(--border-strong);
-			box-shadow: 0 0 0 3px var(--surface-active);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 1px;
 		}
 
 		&[data-disabled] {
-			opacity: 0.35;
+			opacity: var(--opacity-disabled);
 			cursor: not-allowed;
+		}
+	}
+
+	/* Touch: grow the hit area to 44×44 without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.calendar-nav-btn) {
+			position: relative;
+		}
+
+		:global(.calendar-nav-btn::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
 		}
 	}
 </style>

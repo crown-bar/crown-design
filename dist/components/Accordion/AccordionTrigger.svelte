@@ -73,7 +73,7 @@
 		width: 16px;
 		height: 16px;
 		color: var(--text-secondary);
-		transition: transform var(--duration-fast) var(--ease-standard);
+		transition: transform var(--duration-normal) var(--ease-standard);
 	}
 
 	:global(.accordion-trigger[data-state='open']) .accordion-chevron {

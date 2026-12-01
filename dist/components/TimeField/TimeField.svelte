@@ -47,21 +47,20 @@
 		width: fit-content;
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: var(--radius-sm);
 		padding: 0 var(--space-3);
 
-		transition:
-			border-color var(--duration-fast) var(--ease-standard),
-			box-shadow var(--duration-fast) var(--ease-standard);
+		transition: border-color var(--duration-fast) var(--ease-standard);
 
 		&:hover:not([data-disabled]) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:has(:focus-visible) {
-			border-color: var(--border-strong);
-			box-shadow: 0 0 0 3px var(--surface-active);
+			border-color: var(--border-control-hover);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 1px;
 		}
 
 		&[data-disabled] {
@@ -77,19 +76,19 @@
 
 	:global(.time-field[data-invalid]:has(:focus-visible)) {
 		border-color: var(--status-danger-fg);
-		box-shadow: 0 0 0 3px var(--status-danger-bg);
+		outline-color: var(--status-danger-fg);
 	}
 
 	:global(.time-field--sm) {
-		height: 32px;
+		height: var(--control-height-sm);
 	}
 
 	:global(.time-field--md) {
-		height: 40px;
+		height: var(--control-height-md);
 	}
 
 	:global(.time-field--lg) {
-		height: 48px;
+		height: var(--control-height-lg);
 	}
 
 	:global(.time-field-segment) {

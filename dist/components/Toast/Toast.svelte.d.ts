@@ -7,8 +7,15 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
     description?: string;
     /** Leading icon. */
     icon?: Snippet;
+    /** Inline action button, e.g. «Rückgängig». */
+    action?: {
+        label: string;
+        onClick: () => void;
+    };
     /** When provided, renders a dismiss control. */
     onclose?: () => void;
+    /** Accessible name of the close button. */
+    closeLabel?: string;
 }
 declare const Toast: import("svelte").Component<Props, {}, "">;
 type Toast = ReturnType<typeof Toast>;

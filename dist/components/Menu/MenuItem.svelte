@@ -39,7 +39,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		padding: 8px 10px;
+		padding: var(--space-2) var(--space-3);
 
 		border-radius: var(--radius-sm);
 		cursor: pointer;
@@ -49,10 +49,13 @@
 		font-size: var(--size-sm);
 		color: var(--text-primary);
 
-		transition: background var(--duration-fast) var(--ease-standard);
+		/* Highlight lands instantly (keeps keyboard nav crisp) and trails off
+		   quickly as the pointer moves on. */
+		transition: background-color var(--duration-fast) var(--ease-standard);
 
 		&[data-highlighted] {
 			background: var(--surface-hover);
+			transition-duration: 0s;
 		}
 
 		&[data-disabled] {
@@ -92,5 +95,12 @@
 		font-family: var(--font-mono);
 		font-size: var(--size-2xs);
 		color: var(--text-disabled);
+	}
+
+	/* Touch: option rows reach the touch target. */
+	@media (pointer: coarse) {
+		:global(.menu-item) {
+			min-height: var(--touch-target);
+		}
 	}
 </style>

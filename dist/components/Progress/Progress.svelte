@@ -25,6 +25,8 @@
 		...rest
 	}: Props = $props();
 
+	// `value={null}` is Bits UI's indeterminate state.
+	const indeterminate = $derived(value === null);
 	const pct = $derived(Math.max(0, Math.min(100, ((value ?? 0) / max) * 100)));
 </script>
 
@@ -36,7 +38,7 @@
 			{:else}
 				<span></span>
 			{/if}
-			{#if showValue}
+			{#if showValue && !indeterminate}
 				<span class="progress-value">{Math.round(pct)}%</span>
 			{/if}
 		</div>
@@ -47,7 +49,11 @@
 		class="progress-track progress-track--{size} progress-track--{tone}"
 		{...rest}
 	>
-		<div class="progress-fill" style:width="{pct}%"></div>
+		<div
+			class="progress-fill"
+			data-indeterminate={indeterminate ? true : undefined}
+			style:width={indeterminate ? undefined : `${pct}%`}
+		></div>
 	</ProgressPrimitive.Root>
 </div>
 
@@ -82,6 +88,39 @@
 		background: var(--_progress-fill);
 		border-radius: var(--radius-pill);
 		transition: width var(--duration-slow) var(--ease-standard);
+	}
+
+	.progress-fill[data-indeterminate] {
+		width: 40%;
+		animation: progress-indeterminate 1.6s var(--ease-standard) infinite;
+	}
+
+	@keyframes progress-indeterminate {
+		from {
+			translate: -100% 0;
+		}
+		to {
+			translate: 250% 0;
+		}
+	}
+
+	/* Reduced motion: no travel — a full bar breathing in opacity. */
+	@media (prefers-reduced-motion: reduce) {
+		.progress-fill[data-indeterminate] {
+			width: 100%;
+			animation-name: progress-breathe;
+			animation-duration: 2s;
+			animation-direction: alternate;
+		}
+	}
+
+	@keyframes progress-breathe {
+		from {
+			opacity: 0.25;
+		}
+		to {
+			opacity: 0.6;
+		}
 	}
 
 	:global(.progress-track) {

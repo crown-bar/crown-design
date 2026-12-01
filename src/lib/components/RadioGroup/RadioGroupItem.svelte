@@ -5,18 +5,26 @@
 	interface Props extends ComponentProps<typeof RadioGroupPrimitive.Item> {
 		/** Override the accent color. */
 		color?: string;
+		/** Mark as invalid: danger border + aria-invalid. Pair with FormField's error text — colour alone never carries the message. */
+		invalid?: boolean;
 	}
 
-	let { color, class: className = '', ...rest }: Props = $props();
+	let { color, invalid = false, class: className = '', ...rest }: Props = $props();
 </script>
 
 <RadioGroupPrimitive.Item
 	class="radio-item{className ? ' ' + className : ''}"
 	style={color ? `--radio-accent: ${color}` : undefined}
+	aria-invalid={invalid || undefined}
+	data-invalid={invalid ? true : undefined}
 	{...rest}
 />
 
 <style>
+	:global(.radio-item[data-invalid]) {
+		border-color: var(--status-danger-fg);
+	}
+
 	:global(.radio-item) {
 		position: relative;
 		display: inline-flex;
@@ -25,7 +33,7 @@
 		height: 18px;
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: 50%;
 		cursor: pointer;
 
@@ -46,7 +54,7 @@
 		}
 
 		&:hover:not(:global(:disabled)) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:focus-visible {
@@ -55,7 +63,7 @@
 		}
 
 		&:disabled {
-			opacity: 0.45;
+			opacity: var(--opacity-disabled);
 			cursor: not-allowed;
 		}
 
@@ -68,5 +76,22 @@
 	:global(.radio-item[data-state='checked'])::after {
 		scale: 1;
 		transition: scale var(--duration-normal) var(--ease-spring);
+	}
+
+	/* Touch: grow the hit area to --touch-target without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.radio-item) {
+			position: relative;
+		}
+
+		:global(.radio-item::before) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
+		}
 	}
 </style>

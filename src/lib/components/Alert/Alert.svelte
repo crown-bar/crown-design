@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { Snippet } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
@@ -15,6 +16,8 @@
 		action?: Snippet;
 		/** When provided, renders a dismiss control. */
 		onclose?: () => void;
+		/** Accessible name of the close button. */
+		closeLabel?: string;
 	}
 
 	let {
@@ -23,6 +26,7 @@
 		icon,
 		action,
 		onclose,
+		closeLabel = labels.close,
 		class: className = '',
 		children,
 		...rest
@@ -65,7 +69,7 @@
 		{/if}
 	</div>
 	{#if onclose}
-		<button type="button" class="alert-close" aria-label="Dismiss" onclick={onclose}>
+		<button type="button" class="alert-close" aria-label={closeLabel} onclick={onclose}>
 			<svg
 				width="16"
 				height="16"
@@ -104,8 +108,8 @@
 	}
 
 	.alert--neutral {
-		--_alert-accent: var(--neutral-500);
-		background: var(--neutral-100);
+		--_alert-accent: var(--text-secondary);
+		background: var(--surface-hover);
 	}
 	.alert--success {
 		--_alert-accent: var(--status-success-fg);
@@ -122,10 +126,6 @@
 	.alert--info {
 		--_alert-accent: var(--status-info-fg);
 		background: var(--status-info-bg);
-	}
-
-	:global([data-theme='dark'] .alert) {
-		background: color-mix(in srgb, var(--_alert-accent) 16%, var(--surface-sunken));
 	}
 
 	.alert-icon {
@@ -190,6 +190,23 @@
 		&:focus-visible {
 			outline: var(--border-thick) solid var(--focus-ring);
 			outline-offset: 2px;
+		}
+	}
+
+	/* Touch: grow the hit area to 44×44 without changing the drawn size. */
+	@media (pointer: coarse) {
+		.alert-close {
+			position: relative;
+		}
+
+		.alert-close::after {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
 		}
 	}
 </style>

@@ -2,6 +2,13 @@ import type { Snippet } from 'svelte';
 
 export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
+export interface ToastAction {
+	/** Short verb, e.g. «Rückgängig» (`labels.undo`). */
+	label: string;
+	/** Runs on click; the toast closes afterwards. */
+	onClick: () => void;
+}
+
 export interface ToastOptions {
 	/** Reuse an id to update an existing toast in place instead of stacking a new one. */
 	id?: string;
@@ -10,7 +17,12 @@ export interface ToastOptions {
 	tone?: ToastTone;
 	/** Leading icon (renders the Toast without the accent bar). */
 	icon?: Snippet;
-	/** Auto-dismiss delay in ms. `Infinity` (or 0) keeps the toast until dismissed. Default 5000. */
+	/**
+	 * One inline action, typically undo. Offer the same action elsewhere too:
+	 * a toast is easy to miss and hard to reach by keyboard.
+	 */
+	action?: ToastAction;
+	/** Auto-dismiss delay in ms. `Infinity` (or 0) keeps the toast until dismissed. Default 5000, or 10000 with an `action` (time to read and react). */
 	duration?: number;
 	/** Render the dismiss control. Default true. */
 	dismissible?: boolean;
@@ -24,6 +36,7 @@ export interface ToastItem extends ToastOptions {
 }
 
 const DEFAULT_DURATION = 5000;
+const ACTION_DURATION = 10000;
 
 interface Timer {
 	remaining: number;
@@ -50,7 +63,8 @@ class ToastQueue {
 			...opts,
 			id,
 			tone: opts.tone ?? 'neutral',
-			duration: opts.duration === undefined ? DEFAULT_DURATION : duration,
+			duration:
+				opts.duration === undefined ? (opts.action ? ACTION_DURATION : DEFAULT_DURATION) : duration,
 			dismissible: opts.dismissible ?? true
 		};
 

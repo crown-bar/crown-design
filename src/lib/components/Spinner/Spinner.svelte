@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	interface Props extends HTMLAttributes<HTMLSpanElement> {
@@ -18,7 +19,7 @@
 
 <span
 	role="status"
-	aria-label={label ? undefined : 'Loading'}
+	aria-label={label ? undefined : labels.loading}
 	class="spinner{className ? ' ' + className : ''}"
 	style:color
 	{...rest}

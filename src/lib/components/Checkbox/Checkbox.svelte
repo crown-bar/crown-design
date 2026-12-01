@@ -5,12 +5,15 @@
 	interface Props extends ComponentProps<typeof CheckboxPrimitive.Root> {
 		/** Override the accent color. */
 		color?: string;
+		/** Mark as invalid: danger border + aria-invalid. Pair with FormField's error text — colour alone never carries the message. */
+		invalid?: boolean;
 	}
 
 	let {
 		checked = $bindable(false),
 		indeterminate = $bindable(false),
 		color,
+		invalid = false,
 		class: className = '',
 		...rest
 	}: Props = $props();
@@ -21,6 +24,8 @@
 	bind:indeterminate
 	class="checkbox{className ? ' ' + className : ''}"
 	style={color ? `--checkbox-accent: ${color}` : undefined}
+	aria-invalid={invalid || undefined}
+	data-invalid={invalid ? true : undefined}
 	{...rest}
 >
 	<!-- Both glyphs stay mounted and are driven by the root's data-state, so changes
@@ -46,6 +51,10 @@
 </CheckboxPrimitive.Root>
 
 <style>
+	:global(.checkbox[data-invalid][data-state='unchecked']) {
+		border-color: var(--status-danger-fg);
+	}
+
 	:global(.checkbox) {
 		display: inline-flex;
 		align-items: center;
@@ -56,7 +65,7 @@
 		padding: 2px;
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: var(--radius-xs);
 		color: var(--text-on-accent);
 		cursor: pointer;
@@ -66,7 +75,7 @@
 			border-color var(--duration-fast) var(--ease-standard);
 
 		&:hover:not(:disabled) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:focus-visible {
@@ -75,7 +84,7 @@
 		}
 
 		&:disabled {
-			opacity: 0.45;
+			opacity: var(--opacity-disabled);
 			cursor: not-allowed;
 		}
 
@@ -142,6 +151,23 @@
 		:global(.checkbox[data-state='indeterminate']) .checkbox-dash {
 			scale: 1 1;
 			transition: opacity var(--duration-fast) var(--ease-standard);
+		}
+	}
+
+	/* Touch: grow the hit area to --touch-target without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.checkbox) {
+			position: relative;
+		}
+
+		:global(.checkbox::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
 		}
 	}
 </style>

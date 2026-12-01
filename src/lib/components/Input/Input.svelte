@@ -48,39 +48,40 @@
 		width: 100%;
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: var(--input-radius, var(--radius-sm));
 
 		padding: 0 var(--space-3);
-		transition:
-			border-color var(--duration-fast) var(--ease-standard),
-			box-shadow var(--duration-fast) var(--ease-standard);
+		transition: border-color var(--duration-fast) var(--ease-standard);
 
 		&:hover:not(.input--disabled) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:has(:focus-visible) {
-			border-color: var(--border-strong);
-			box-shadow: 0 0 0 3px var(--surface-active);
+			border-color: var(--border-control-hover);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 1px;
 		}
 	}
 
 	.input--sm {
-		height: 32px;
+		height: var(--control-height-sm);
 	}
 
 	.input--md {
-		height: 40px;
+		height: var(--control-height-md);
 	}
 
 	.input--lg {
-		height: 48px;
+		height: var(--control-height-lg);
 	}
 
 	.input-field {
 		flex: 1;
 		min-width: 0;
+		/* Ignore the native input's intrinsic ~20ch width so the field can shrink inside grids. */
+		width: 0;
 		height: 100%;
 
 		background: transparent;
@@ -93,7 +94,7 @@
 		color: var(--text-primary);
 
 		&::placeholder {
-			color: var(--text-secondary);
+			color: var(--text-tertiary);
 		}
 
 		&:disabled {
@@ -114,7 +115,7 @@
 
 		&:has(:focus-visible) {
 			border-color: var(--status-danger-fg);
-			box-shadow: 0 0 0 3px var(--status-danger-bg);
+			outline-color: var(--status-danger-fg);
 		}
 	}
 

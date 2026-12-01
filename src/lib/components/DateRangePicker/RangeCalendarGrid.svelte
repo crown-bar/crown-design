@@ -110,7 +110,7 @@
 
 		&:focus-visible {
 			outline: none;
-			box-shadow: 0 0 0 2px var(--surface-page), 0 0 0 4px var(--border-strong);
+			box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--focus-ring);
 		}
 
 		&[data-today]:not(:global([data-selected])) {
@@ -147,6 +147,18 @@
 			color: var(--status-danger-fg);
 			text-decoration: line-through;
 			cursor: not-allowed;
+		}
+	}
+
+	/* Touch: 44px day cells (7 × 44 = 308px still fits a 360px phone). */
+	@media (pointer: coarse) {
+		:global(.calendar-head-cell) {
+			width: var(--touch-target);
+		}
+
+		:global(.range-calendar-day) {
+			width: var(--touch-target);
+			height: var(--touch-target);
 		}
 	}
 </style>

@@ -73,4 +73,11 @@
 		height: 12px;
 		color: var(--text-primary);
 	}
+
+	/* Touch: option rows reach the touch target. */
+	@media (pointer: coarse) {
+		:global(.select-item) {
+			min-height: var(--touch-target);
+		}
+	}
 </style>

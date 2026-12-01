@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'solid';
@@ -10,6 +11,8 @@
 		dot?: boolean;
 		/** Renders a remove button when provided. */
 		onremove?: () => void;
+		/** Accessible name of the remove button. */
+		removeLabel?: string;
 	}
 
 	let {
@@ -17,6 +20,7 @@
 		variant = 'soft',
 		dot = false,
 		onremove,
+		removeLabel = labels.remove,
 		class: className = '',
 		children,
 		...rest
@@ -36,7 +40,7 @@
 	{/if}
 	{@render children?.()}
 	{#if onremove}
-		<button type="button" class="tag-remove" aria-label="Remove" onclick={handleRemove}>
+		<button type="button" class="tag-remove" aria-label={removeLabel} onclick={handleRemove}>
 			<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
 				><path d="M18 6 6 18M6 6l12 12" /></svg
 			>
@@ -65,13 +69,13 @@
 
 	/* Tone: neutral */
 	.tag--neutral {
-		color: var(--neutral-700);
-		background: var(--neutral-100);
+		color: var(--text-primary);
+		background: var(--surface-hover);
 	}
 	.tag--neutral.tag--outline {
-		color: var(--neutral-700);
+		color: var(--text-secondary);
 		background: transparent;
-		border-color: var(--neutral-700);
+		border-color: var(--text-secondary);
 	}
 
 	/* Tone: success */
@@ -118,25 +122,6 @@
 		border-color: var(--status-info-fg);
 	}
 
-	/* Soft tones in dark mode: darken the bg and switch to white text
-	   instead of the light pastel fill, which washes out on dark surfaces. */
-	:global([data-theme='dark'] .tag--success.tag--soft) {
-		color: var(--crown-white);
-		background: color-mix(in srgb, var(--status-success-fg) 35%, var(--surface-sunken));
-	}
-	:global([data-theme='dark'] .tag--warning.tag--soft) {
-		color: var(--crown-white);
-		background: color-mix(in srgb, var(--status-warning-fg) 35%, var(--surface-sunken));
-	}
-	:global([data-theme='dark'] .tag--danger.tag--soft) {
-		color: var(--crown-white);
-		background: color-mix(in srgb, var(--status-danger-fg) 35%, var(--surface-sunken));
-	}
-	:global([data-theme='dark'] .tag--info.tag--soft) {
-		color: var(--crown-white);
-		background: color-mix(in srgb, var(--status-info-fg) 35%, var(--surface-sunken));
-	}
-
 	/* Tone/variant: solid (always brand black) */
 	.tag--is-solid,
 	.tag--solid {
@@ -180,6 +165,23 @@
 		&:focus-visible {
 			outline: var(--border-thick) solid var(--focus-ring);
 			outline-offset: 2px;
+		}
+	}
+
+	/* Touch: grow the hit area to 44×44 without changing the drawn size. */
+	@media (pointer: coarse) {
+		.tag-remove {
+			position: relative;
+		}
+
+		.tag-remove::after {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
 		}
 	}
 </style>

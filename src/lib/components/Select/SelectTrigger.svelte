@@ -6,13 +6,17 @@
 
 	interface Props extends ComponentProps<typeof SelectPrimitive.Trigger> {
 		size?: Size;
+		/** Mark as invalid: danger border + aria-invalid. Pair with FormField's error text — colour alone never carries the message. */
+		invalid?: boolean;
 	}
 
-	let { size = 'md', class: className = '', children, ...rest }: Props = $props();
+	let { size = 'md', invalid = false, class: className = '', children, ...rest }: Props = $props();
 </script>
 
 <SelectPrimitive.Trigger
 	class="select-trigger select-trigger--{size}{className ? ' ' + className : ''}"
+	aria-invalid={invalid || undefined}
+	data-invalid={invalid ? true : undefined}
 	{...rest}
 >
 	{@render children?.()}
@@ -36,7 +40,7 @@
 		width: 100%;
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: var(--radius-sm);
 		padding: 0 var(--space-3);
 		cursor: pointer;
@@ -46,40 +50,46 @@
 		color: var(--text-primary);
 		text-align: left;
 
-		transition:
-			border-color var(--duration-fast) var(--ease-standard),
-			box-shadow var(--duration-fast) var(--ease-standard);
+		transition: border-color var(--duration-fast) var(--ease-standard);
 
 		&:hover:not([data-disabled]) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:focus-visible {
-			outline: none;
-			border-color: var(--border-strong);
-			box-shadow: 0 0 0 3px var(--surface-active);
+			border-color: var(--border-control-hover);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 1px;
 		}
 
 		&[data-placeholder] {
-			color: var(--text-secondary);
+			color: var(--text-tertiary);
 		}
 
 		&[data-disabled] {
-			opacity: 0.45;
+			opacity: var(--opacity-disabled);
 			cursor: not-allowed;
 		}
 	}
 
+	:global(.select-trigger[data-invalid]) {
+		border-color: var(--status-danger-fg);
+
+		&:focus-visible {
+			outline-color: var(--status-danger-fg);
+		}
+	}
+
 	:global(.select-trigger--sm) {
-		height: 32px;
+		height: var(--control-height-sm);
 	}
 
 	:global(.select-trigger--md) {
-		height: 40px;
+		height: var(--control-height-md);
 	}
 
 	:global(.select-trigger--lg) {
-		height: 48px;
+		height: var(--control-height-lg);
 	}
 
 	:global([data-select-value]) {

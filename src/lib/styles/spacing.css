@@ -75,6 +75,24 @@
   --motion-scale-in:  0.96;  /* dialog / panel scale-from */
   --motion-press:     0.97;  /* :active press scale on small controls */
 
+  /* Control heights — every control that can sit in a row with a Button
+     uses exactly one of these (The Same Height Rule). */
+  --control-height-sm: 32px;
+  --control-height-md: 40px;
+  --control-height-lg: 48px;
+
+  /* Minimum tap target on touch screens (WCAG 2.5.5). Small controls keep their
+     drawn size and grow an invisible hit area to this under (pointer: coarse). */
+  --touch-target: 44px;
+
+  /* Table row heights: compact for dense desk entry, default is touch-safe. */
+  --table-row-compact: 36px;
+  --table-row-default: var(--touch-target);
+
+  /* Disabled controls fade to this opacity (never below — the label must
+     stay legible enough to explain why it can't be used). */
+  --opacity-disabled: 0.45;
+
   /* Layout */
   --container-max: 1200px;
   --sidebar-width: 264px;

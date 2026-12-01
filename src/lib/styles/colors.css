@@ -22,9 +22,9 @@
   --neutral-950: #0a0a09;
 
   /* Semantic accents (muted, premium) */
-  --green-600:  #24895e;
+  --green-600:  #1d7350;
   --green-100:  #e3f0e9;
-  --gold-600:   #b57a1c;
+  --gold-600:   #8c5d16;
   --gold-100:   #f4ebda;
   --red-600:    #c22a2a;
   --red-100:    #f6e3e2;
@@ -42,6 +42,8 @@
   /* Text */
   --text-primary:   var(--neutral-900);
   --text-secondary: var(--neutral-600);
+  /* Placeholder & muted metadata: lighter than secondary, still ≥4.5:1 on cards */
+  --text-tertiary:  #75726a;
   --text-disabled:  var(--neutral-400);
   --text-inverse:   var(--neutral-0);
   --text-on-accent: var(--neutral-0);
@@ -51,6 +53,11 @@
   --border-default: var(--neutral-300);
   --border-strong:  var(--neutral-400);
   --border-inverse: var(--neutral-700);
+  /* Boundaries of interactive controls (inputs, checkbox, radio, switch track).
+     Must hold ≥3:1 against the surface (WCAG 1.4.11) — --border-default is a
+     decorative hairline (~1.6:1) and must not outline a control. */
+  --border-control:       var(--neutral-500);
+  --border-control-hover: var(--neutral-600);
 
   /* Interactive */
   --action-primary:        var(--crown-black);
@@ -81,6 +88,7 @@
 
   --text-primary:   var(--neutral-50);
   --text-secondary: var(--neutral-400);
+  --text-tertiary:  #85827a;
   --text-disabled:  var(--neutral-600);
   --text-inverse:   var(--neutral-900);
   --text-on-accent: var(--neutral-900);
@@ -89,6 +97,8 @@
   --border-default: var(--neutral-700);
   --border-strong:  var(--neutral-600);
   --border-inverse: var(--neutral-300);
+  --border-control:       var(--neutral-500);
+  --border-control-hover: var(--neutral-400);
 
   --action-primary:        var(--crown-white);
   --action-primary-hover:  var(--neutral-200);
@@ -101,4 +111,12 @@
   --gold-600:  #efa939;
   --red-600:   #ff5c5c;
   --blue-600:  #4089dd;
+
+  /* Status fills: a low tint of the lifted accent over near-black. Pastel fills
+     wash out on dark surfaces; this keeps every -fg readable on its own fill
+     (≥4.5:1) so components never need a dark-mode override. */
+  --status-success-bg: color-mix(in srgb, var(--green-600) 16%, var(--neutral-950));
+  --status-warning-bg: color-mix(in srgb, var(--gold-600) 16%, var(--neutral-950));
+  --status-danger-bg:  color-mix(in srgb, var(--red-600) 16%, var(--neutral-950));
+  --status-info-bg:    color-mix(in srgb, var(--blue-600) 16%, var(--neutral-950));
 }

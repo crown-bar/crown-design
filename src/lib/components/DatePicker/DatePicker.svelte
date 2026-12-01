@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import { DatePicker as DatePickerPrimitive } from 'bits-ui';
 	import type { ComponentProps } from 'svelte';
 	import CalendarHeader from '../Calendar/CalendarHeader.svelte';
@@ -13,6 +14,15 @@
 	interface Props extends Omit<ComponentProps<typeof DatePickerPrimitive.Root>, 'children'> {
 		size?: Size;
 		class?: string;
+		/** Accessible name of the calendar button. */
+		triggerLabel?: string;
+		/** Id of the date input (FormField's label points here). */
+		id?: string;
+		/** Danger border + aria-invalid. Pair with FormField's error text. */
+		invalid?: boolean;
+		'aria-describedby'?: string;
+		'aria-labelledby'?: string;
+		'aria-required'?: boolean;
 	}
 
 	let {
@@ -23,6 +33,12 @@
 		disabled = false,
 		locale = 'de-CH',
 		weekStartsOn = 1,
+		triggerLabel = labels.openCalendar,
+		id,
+		invalid = false,
+		'aria-describedby': ariaDescribedby,
+		'aria-labelledby': ariaLabelledby,
+		'aria-required': ariaRequired,
 		class: className = '',
 		...rest
 	}: Props = $props();
@@ -46,10 +62,17 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<!-- Pointer-only convenience: every action here is already keyboard-reachable via the segments and the trigger button below. -->
 	<div
-		class="date-field date-field--{size}{className ? ' ' + className : ''}"
+		class="date-field date-field--{size}{invalid ? ' date-field--invalid' : ''}{className ? ' ' + className : ''}"
 		onclick={openOnFieldClick}
 	>
-		<DatePickerPrimitive.Input class="date-picker-input">
+		<DatePickerPrimitive.Input
+			class="date-picker-input"
+			{id}
+			aria-describedby={ariaDescribedby}
+			aria-labelledby={ariaLabelledby}
+			aria-required={ariaRequired || undefined}
+			aria-invalid={invalid || undefined}
+		>
 			{#snippet children({ segments })}
 				{#each segments as { part, value: segmentValue }, i (i)}
 					{#if part === 'literal'}
@@ -62,7 +85,7 @@
 				{/each}
 			{/snippet}
 		</DatePickerPrimitive.Input>
-		<DatePickerPrimitive.Trigger class="date-picker-trigger" disabled={disabled || undefined} aria-label="Open calendar">
+		<DatePickerPrimitive.Trigger class="date-picker-trigger" disabled={disabled || undefined} aria-label={triggerLabel}>
 			<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
 				<rect x="2.5" y="3.5" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3" />
 				<path d="M2.5 6.5H13.5" stroke="currentColor" stroke-width="1.3" />
@@ -92,6 +115,13 @@
 </DatePickerPrimitive.Root>
 
 <style>
+	:global(.date-field.date-field--invalid) {
+		border-color: var(--status-danger-fg);
+
+		&:has(:focus-visible) {
+			outline-color: var(--status-danger-fg);
+		}
+	}
 	:global(.date-picker-input) {
 		display: flex;
 		align-items: center;
@@ -128,13 +158,13 @@
 		}
 
 		&:focus-visible {
-			outline: none;
-			box-shadow: 0 0 0 2px var(--surface-active);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: -2px;
 		}
 
 		&:disabled {
 			cursor: not-allowed;
-			opacity: 0.45;
+			opacity: var(--opacity-disabled);
 		}
 	}
 
@@ -167,21 +197,20 @@
 		width: 100%;
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: var(--radius-sm);
 		padding: 0 var(--space-2) 0 var(--space-3);
 
-		transition:
-			border-color var(--duration-fast) var(--ease-standard),
-			box-shadow var(--duration-fast) var(--ease-standard);
+		transition: border-color var(--duration-fast) var(--ease-standard);
 
 		&:hover:not(:has(.date-picker-input[data-disabled])) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:has(:focus-visible) {
-			border-color: var(--border-strong);
-			box-shadow: 0 0 0 3px var(--surface-active);
+			border-color: var(--border-control-hover);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 1px;
 		}
 	}
 
@@ -191,7 +220,7 @@
 
 	:global(.date-field:has(.date-picker-input[data-invalid]):has(:focus-visible)) {
 		border-color: var(--status-danger-fg);
-		box-shadow: 0 0 0 3px var(--status-danger-bg);
+		outline-color: var(--status-danger-fg);
 	}
 
 	:global(.date-field:has(.date-picker-input[data-disabled])) {
@@ -201,15 +230,15 @@
 	}
 
 	:global(.date-field--sm) {
-		height: 32px;
+		height: var(--control-height-sm);
 	}
 
 	:global(.date-field--md) {
-		height: 40px;
+		height: var(--control-height-md);
 	}
 
 	:global(.date-field--lg) {
-		height: 48px;
+		height: var(--control-height-lg);
 	}
 
 	:global(.date-field-segment) {
@@ -245,6 +274,23 @@
 	@media (pointer: coarse) {
 		:global(.date-field-segment) {
 			font-size: var(--size-md);
+		}
+	}
+
+	/* Touch: grow the hit area to 44×44 without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.date-picker-trigger) {
+			position: relative;
+		}
+
+		:global(.date-picker-trigger::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
 		}
 	}
 </style>

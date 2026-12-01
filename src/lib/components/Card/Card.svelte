@@ -8,6 +8,8 @@
 		variant?: Variant;
 		eyebrow?: string;
 		title?: string;
+		/** Heading level of the title, so it fits the page outline (h1 → h2 → h3…). */
+		headingLevel?: 2 | 3 | 4 | 5 | 6;
 		/** Footer actions — typically Buttons. */
 		footer?: Snippet;
 	}
@@ -16,6 +18,7 @@
 		variant = 'outline',
 		eyebrow,
 		title,
+		headingLevel = 3,
 		footer,
 		class: className = '',
 		children,
@@ -30,7 +33,7 @@
 				<p class="crown-eyebrow">{eyebrow}</p>
 			{/if}
 			{#if title}
-				<h3 class="card-title">{title}</h3>
+				<svelte:element this={`h${headingLevel}`} class="card-title">{title}</svelte:element>
 			{/if}
 		</div>
 	{/if}

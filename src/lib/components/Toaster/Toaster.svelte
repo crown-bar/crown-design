@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { flip } from 'svelte/animate';
 	import { cubicIn, cubicOut } from 'svelte/easing';
@@ -25,7 +26,7 @@
 	let {
 		position = 'bottom-right',
 		max = 5,
-		label = 'Notifications',
+		label = labels.notifications,
 		class: className = '',
 		...rest
 	}: Props = $props();
@@ -54,6 +55,32 @@
 		document.addEventListener('visibilitychange', onVisibility);
 		return () => document.removeEventListener('visibilitychange', onVisibility);
 	});
+
+	// Errors must interrupt; everything else waits its turn. The list is a
+	// polite live region, so danger toasts opt out of it (aria-live="off") and
+	// are read once through this assertive region instead. A live region only
+	// announces changes, so it has to exist before the text arrives.
+	let alertText = $state('');
+	const announced = new Set<string>();
+
+	$effect(() => {
+		for (const item of toaster.items) {
+			if (item.tone !== 'danger' || announced.has(item.id)) continue;
+			announced.add(item.id);
+			// Clear first so the same message twice in a row is read twice.
+			const text = [item.title, item.description].filter(Boolean).join('. ');
+			alertText = '';
+			setTimeout(() => (alertText = text), 50);
+		}
+		for (const id of announced) {
+			if (!toaster.items.some((t) => t.id === id)) announced.delete(id);
+		}
+	});
+
+	function runAction(id: string, onClick: () => void) {
+		onClick();
+		toaster.dismiss(id);
+	}
 
 	function handleFocusOut(event: FocusEvent) {
 		const next = event.relatedTarget as Node | null;
@@ -107,6 +134,7 @@
 		{#each visible as item (item.id)}
 			<li
 				class="toaster-item"
+				aria-live={item.tone === 'danger' ? 'off' : undefined}
 				animate:move
 				out:leave
 			>
@@ -116,11 +144,15 @@
 					title={item.title}
 					description={item.description}
 					icon={item.icon}
+					action={item.action
+						? { label: item.action.label, onClick: () => runAction(item.id, item.action!.onClick) }
+						: undefined}
 					onclose={item.dismissible ? () => toaster.dismiss(item.id) : undefined}
 				/>
 			</li>
 		{/each}
 	</ol>
+	<div class="toaster-sr" role="alert" aria-atomic="true">{alertText}</div>
 </section>
 
 <style>
@@ -132,26 +164,28 @@
 		pointer-events: none;
 	}
 
+	/* Safe-area insets keep toasts clear of the notch and home indicator
+	   (they resolve to 0 unless the app sets viewport-fit=cover). */
 	.toaster--top-left,
 	.toaster--top-center,
 	.toaster--top-right {
-		top: var(--space-6);
+		top: calc(var(--space-6) + env(safe-area-inset-top));
 	}
 
 	.toaster--bottom-left,
 	.toaster--bottom-center,
 	.toaster--bottom-right {
-		bottom: var(--space-6);
+		bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
 	}
 
 	.toaster--top-left,
 	.toaster--bottom-left {
-		left: var(--space-6);
+		left: calc(var(--space-6) + env(safe-area-inset-left));
 	}
 
 	.toaster--top-right,
 	.toaster--bottom-right {
-		right: var(--space-6);
+		right: calc(var(--space-6) + env(safe-area-inset-right));
 	}
 
 	.toaster--top-center,
@@ -171,6 +205,15 @@
 		/* The list (not the fixed region) catches the pointer, so hover-pause
 		   spans the gaps between toasts without blocking the page elsewhere. */
 		pointer-events: auto;
+	}
+
+	.toaster-sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	.toaster-item {
@@ -196,8 +239,8 @@
 
 	@media (max-width: 640px) {
 		.toaster {
-			left: var(--space-4);
-			right: var(--space-4);
+			left: calc(var(--space-4) + env(safe-area-inset-left));
+			right: calc(var(--space-4) + env(safe-area-inset-right));
 			width: auto;
 			max-width: none;
 			translate: none;
@@ -206,13 +249,13 @@
 		.toaster--top-left,
 		.toaster--top-center,
 		.toaster--top-right {
-			top: var(--space-4);
+			top: calc(var(--space-4) + env(safe-area-inset-top));
 		}
 
 		.toaster--bottom-left,
 		.toaster--bottom-center,
 		.toaster--bottom-right {
-			bottom: var(--space-4);
+			bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
 		}
 	}
 </style>

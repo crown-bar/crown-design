@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import { tick } from 'svelte';
 	import { Popover, Portal } from 'bits-ui';
 	import { affordanceFade, chipIn, chipOut, chipFlip } from '../Tag/chipMotion';
@@ -34,7 +35,18 @@
 		invalid?: boolean;
 		size?: Size;
 		id?: string;
+		/** Forwarded to the text input (FormField wires these). */
+		'aria-describedby'?: string;
+		'aria-required'?: boolean;
 		class?: string;
+		/** Accessible name of a chip's remove button (multiple). */
+		removeLabel?: string;
+		/** Accessible name of the clear button. */
+		clearLabel?: string;
+		/** Accessible name of the open/close button. */
+		triggerLabel?: string;
+		/** Accessible name of the option list. */
+		listLabel?: string;
 	}
 
 	let {
@@ -42,14 +54,20 @@
 		value = $bindable(),
 		onValueChange,
 		options = [],
-		placeholder = 'Search…',
-		emptyText = 'No results',
+		placeholder = labels.search,
+		emptyText = labels.noResults,
 		max,
 		clearable = true,
 		disabled = false,
 		invalid = false,
 		size = 'md',
 		id,
+		'aria-describedby': ariaDescribedby,
+		'aria-required': ariaRequired,
+		removeLabel = labels.remove,
+		clearLabel = labels.clearSelection,
+		triggerLabel = labels.showOptions,
+		listLabel = labels.options,
 		class: className = ''
 	}: Props = $props();
 
@@ -266,7 +284,7 @@
 						<button
 							type="button"
 							class="combobox-chip-remove"
-							aria-label="Remove"
+							aria-label="{removeLabel}: {labelFor(v)}"
 							tabindex={-1}
 							onclick={(e) => {
 								e.stopPropagation();
@@ -298,6 +316,9 @@
 			aria-autocomplete="list"
 			autocomplete="off"
 			{id}
+			aria-describedby={ariaDescribedby}
+			aria-required={ariaRequired || undefined}
+			aria-invalid={invalid || undefined}
 			{disabled}
 			placeholder={isMulti && selected.length ? '' : placeholder}
 			value={textValue}
@@ -310,7 +331,7 @@
 			<button
 				type="button"
 				class="combobox-clear"
-				aria-label="Clear selection"
+				aria-label={clearLabel}
 				tabindex={-1}
 				onclick={clearValue}
 				transition:affordanceFade
@@ -329,7 +350,7 @@
 			type="button"
 			class="combobox-trigger"
 			disabled={disabled || undefined}
-			aria-label="Toggle options"
+			aria-label={triggerLabel}
 			tabindex={-1}
 			onclick={toggleOpen}
 		>
@@ -358,7 +379,7 @@
 				class="combobox-list"
 				bind:this={listEl}
 				role="listbox"
-				aria-label="Options"
+				aria-label={listLabel}
 			>
 				{#each filteredOptions as option, i (option.value)}
 					{@const isSelected = selected.includes(option.value)}
@@ -408,34 +429,33 @@
 		padding: var(--space-1) var(--space-2);
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: var(--radius-sm);
 		cursor: text;
 
-		transition:
-			border-color var(--duration-fast) var(--ease-standard),
-			box-shadow var(--duration-fast) var(--ease-standard);
+		transition: border-color var(--duration-fast) var(--ease-standard);
 
 		&:hover:not(.combobox--disabled) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:has(:focus-visible) {
-			border-color: var(--border-strong);
-			box-shadow: 0 0 0 3px var(--surface-active);
+			border-color: var(--border-control-hover);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 1px;
 		}
 	}
 
 	:global(.combobox--sm) {
-		min-height: 32px;
+		min-height: var(--control-height-sm);
 	}
 
 	:global(.combobox--md) {
-		min-height: 40px;
+		min-height: var(--control-height-md);
 	}
 
 	:global(.combobox--lg) {
-		min-height: 48px;
+		min-height: var(--control-height-lg);
 	}
 
 	:global(.combobox--invalid) {
@@ -443,7 +463,7 @@
 
 		&:has(:focus-visible) {
 			border-color: var(--status-danger-fg);
-			box-shadow: 0 0 0 3px var(--status-danger-bg);
+			outline-color: var(--status-danger-fg);
 		}
 	}
 
@@ -468,7 +488,7 @@
 		color: var(--text-primary);
 
 		&::placeholder {
-			color: var(--text-secondary);
+			color: var(--text-tertiary);
 		}
 
 		&:disabled {
@@ -559,7 +579,7 @@
 
 		&:disabled {
 			cursor: not-allowed;
-			opacity: 0.45;
+			opacity: var(--opacity-disabled);
 		}
 	}
 
@@ -668,6 +688,64 @@
 	@media (pointer: coarse) {
 		:global(.combobox-input) {
 			font-size: var(--size-md);
+		}
+	}
+
+	/* Touch: grow the hit area to 44×44 without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.combobox-trigger) {
+			position: relative;
+		}
+
+		:global(.combobox-trigger::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
+		}
+	}
+
+	/* Touch: grow the hit area to 44×44 without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.combobox-chip-remove) {
+			position: relative;
+		}
+
+		:global(.combobox-chip-remove::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
+		}
+	}
+
+	/* Touch: grow the hit area to 44×44 without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.combobox-clear) {
+			position: relative;
+		}
+
+		:global(.combobox-clear::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
+		}
+	}
+
+	/* Touch: option rows reach the touch target. */
+	@media (pointer: coarse) {
+		:global(.combobox-option) {
+			min-height: var(--touch-target);
 		}
 	}
 </style>

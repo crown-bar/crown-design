@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import { tick } from 'svelte';
 	import { Popover, Portal } from 'bits-ui';
 	import Tag from '../Tag/Tag.svelte';
@@ -30,7 +31,16 @@
 		tone?: Tone;
 		variant?: Variant;
 		id?: string;
+		/** Forwarded to the text input (FormField wires these). */
+		'aria-describedby'?: string;
+		'aria-required'?: boolean;
 		class?: string;
+		/** Accessible name of the suggestions button. */
+		triggerLabel?: string;
+		/** Accessible name of the suggestion list. */
+		listLabel?: string;
+		/** Text of the row that creates a new tag from the typed value. */
+		createLabel?: (value: string) => string;
 	}
 
 	let {
@@ -39,13 +49,18 @@
 		options = [],
 		allowCustomTags = true,
 		max,
-		placeholder = 'Add tag…',
+		placeholder = labels.addTag,
 		disabled = false,
 		invalid = false,
 		size = 'md',
 		tone = 'neutral',
 		variant = 'soft',
 		id,
+		'aria-describedby': ariaDescribedby,
+		'aria-required': ariaRequired,
+		triggerLabel = labels.showSuggestions,
+		listLabel = labels.suggestions,
+		createLabel = labels.createTag,
 		class: className = ''
 	}: Props = $props();
 
@@ -225,6 +240,9 @@
 			type="text"
 			class="tags-input-text"
 			{id}
+			aria-describedby={ariaDescribedby}
+			aria-required={ariaRequired || undefined}
+			aria-invalid={invalid || undefined}
 			{disabled}
 			placeholder={value.length ? '' : placeholder}
 			value={textValue}
@@ -237,7 +255,7 @@
 			<Popover.Trigger
 				class="tags-input-trigger"
 				disabled={disabled || undefined}
-				aria-label="Show suggestions"
+				aria-label={triggerLabel}
 				tabindex={-1}
 			>
 				<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -261,7 +279,7 @@
 			onOpenAutoFocus={(e) => e.preventDefault()}
 			onCloseAutoFocus={(e) => e.preventDefault()}
 		>
-			<ul class="tags-input-list" bind:this={listEl} role="listbox" aria-label="Tag options">
+			<ul class="tags-input-list" bind:this={listEl} role="listbox" aria-label={listLabel}>
 				{#each filteredOptions as option, i (option.value)}
 					<li>
 						<button
@@ -288,7 +306,7 @@
 							onclick={() => commitValue(textValue)}
 							onmouseenter={() => (highlightedIndex = filteredOptions.length)}
 						>
-							Create "{textValue.trim()}"
+							{createLabel(textValue.trim())}
 						</button>
 					</li>
 				{/if}
@@ -307,34 +325,33 @@
 		padding: var(--space-1) var(--space-2);
 
 		background: var(--surface-card);
-		border: var(--border-hairline) solid var(--border-default);
+		border: var(--border-hairline) solid var(--border-control);
 		border-radius: var(--radius-sm);
 		cursor: text;
 
-		transition:
-			border-color var(--duration-fast) var(--ease-standard),
-			box-shadow var(--duration-fast) var(--ease-standard);
+		transition: border-color var(--duration-fast) var(--ease-standard);
 
 		&:hover:not(.tags-input--disabled) {
-			border-color: var(--border-strong);
+			border-color: var(--border-control-hover);
 		}
 
 		&:has(:focus-visible) {
-			border-color: var(--border-strong);
-			box-shadow: 0 0 0 3px var(--surface-active);
+			border-color: var(--border-control-hover);
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 1px;
 		}
 	}
 
 	:global(.tags-input--sm) {
-		min-height: 32px;
+		min-height: var(--control-height-sm);
 	}
 
 	:global(.tags-input--md) {
-		min-height: 40px;
+		min-height: var(--control-height-md);
 	}
 
 	:global(.tags-input--lg) {
-		min-height: 48px;
+		min-height: var(--control-height-lg);
 	}
 
 	:global(.tags-input--invalid) {
@@ -342,7 +359,7 @@
 
 		&:has(:focus-visible) {
 			border-color: var(--status-danger-fg);
-			box-shadow: 0 0 0 3px var(--status-danger-bg);
+			outline-color: var(--status-danger-fg);
 		}
 	}
 
@@ -372,7 +389,7 @@
 		color: var(--text-primary);
 
 		&::placeholder {
-			color: var(--text-secondary);
+			color: var(--text-tertiary);
 		}
 
 		&:disabled {
@@ -408,7 +425,7 @@
 
 		&:disabled {
 			cursor: not-allowed;
-			opacity: 0.45;
+			opacity: var(--opacity-disabled);
 		}
 	}
 
@@ -475,6 +492,30 @@
 	@media (pointer: coarse) {
 		:global(.tags-input-text) {
 			font-size: var(--size-md);
+		}
+	}
+
+	/* Touch: grow the hit area to 44×44 without changing the drawn size. */
+	@media (pointer: coarse) {
+		:global(.tags-input-trigger) {
+			position: relative;
+		}
+
+		:global(.tags-input-trigger::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
+		}
+	}
+
+	/* Touch: option rows reach the touch target. */
+	@media (pointer: coarse) {
+		:global(.tags-input-option) {
+			min-height: var(--touch-target);
 		}
 	}
 </style>

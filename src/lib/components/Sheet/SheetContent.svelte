@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { labels } from '../../labels.js';
 	import { Dialog as SheetPrimitive } from 'bits-ui';
 	import type { ComponentProps, Snippet } from 'svelte';
 
@@ -15,6 +16,8 @@
 		size?: number | string;
 		/** Renders a built-in dismiss icon in the corner. */
 		showClose?: boolean;
+		/** Accessible name of the close button. */
+		closeLabel?: string;
 	}
 
 	let {
@@ -24,6 +27,7 @@
 		footer,
 		size = 400,
 		showClose = true,
+		closeLabel = labels.close,
 		class: className = '',
 		children,
 		...rest
@@ -40,7 +44,7 @@
 		{...rest}
 	>
 		{#if showClose}
-			<SheetPrimitive.Close class="sheet-close" aria-label="Close">
+			<SheetPrimitive.Close class="sheet-close" aria-label={closeLabel}>
 				<svg
 					width="16"
 					height="16"
@@ -95,11 +99,17 @@
 		transition-timing-function: var(--ease-in);
 	}
 
+	/* Each side pads only the screen edges it touches, so content clears the
+	   notch and home indicator (0 unless the app sets viewport-fit=cover). */
 	:global(.sheet-content) {
+		--_safe-top: 0px;
+		--_safe-right: 0px;
+		box-sizing: border-box;
 		position: fixed;
 		z-index: var(--z-modal);
 		display: flex;
 		flex-direction: column;
+		padding-top: var(--_safe-top);
 
 		background: var(--surface-card);
 		box-shadow: var(--shadow-xl);
@@ -118,6 +128,10 @@
 		bottom: 0;
 		width: var(--sheet-size, 400px);
 		max-width: calc(100vw - 48px);
+		--_safe-top: env(safe-area-inset-top);
+		--_safe-right: env(safe-area-inset-right);
+		padding-right: var(--_safe-right);
+		padding-bottom: env(safe-area-inset-bottom);
 		border-left: var(--border-hairline) solid var(--border-subtle);
 		translate: 0 0;
 	}
@@ -133,6 +147,9 @@
 		bottom: 0;
 		width: var(--sheet-size, 400px);
 		max-width: calc(100vw - 48px);
+		--_safe-top: env(safe-area-inset-top);
+		padding-bottom: env(safe-area-inset-bottom);
+		padding-left: env(safe-area-inset-left);
 		border-right: var(--border-hairline) solid var(--border-subtle);
 		translate: 0 0;
 	}
@@ -147,7 +164,10 @@
 		left: 0;
 		right: 0;
 		height: var(--sheet-size, 400px);
-		max-height: calc(100vh - 48px);
+		max-height: calc(100dvh - 48px);
+		--_safe-top: env(safe-area-inset-top);
+		padding-right: env(safe-area-inset-right);
+		padding-left: env(safe-area-inset-left);
 		border-bottom: var(--border-hairline) solid var(--border-subtle);
 		translate: 0 0;
 	}
@@ -162,7 +182,10 @@
 		left: 0;
 		right: 0;
 		height: var(--sheet-size, 400px);
-		max-height: calc(100vh - 48px);
+		max-height: calc(100dvh - 48px);
+		padding-right: env(safe-area-inset-right);
+		padding-bottom: env(safe-area-inset-bottom);
+		padding-left: env(safe-area-inset-left);
 		border-top: var(--border-hairline) solid var(--border-subtle);
 		translate: 0 0;
 	}
@@ -179,8 +202,8 @@
 
 	:global(.sheet-close) {
 		position: absolute;
-		top: var(--space-4);
-		right: var(--space-4);
+		top: calc(var(--space-4) + var(--_safe-top, 0px));
+		right: calc(var(--space-4) + var(--_safe-right, 0px));
 		display: inline-flex;
 		flex: none;
 		padding: 4px;

@@ -80,8 +80,8 @@
 		flex: none;
 		user-select: none;
 
-		background: var(--neutral-900);
-		color: var(--neutral-50);
+		background: var(--surface-inverse);
+		color: var(--text-inverse);
 		font-family: var(--font-sans);
 		font-weight: var(--weight-semibold);
 		letter-spacing: 0.02em;

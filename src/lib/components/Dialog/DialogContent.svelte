@@ -1,43 +1,79 @@
 <script lang="ts">
-	import { Dialog as DialogPrimitive } from 'bits-ui';
+	import { Dialog as DialogPrimitive, AlertDialog as AlertDialogPrimitive } from 'bits-ui';
 	import type { ComponentProps, Snippet } from 'svelte';
+	import { labels } from '../../labels.js';
 
 	interface Props extends ComponentProps<typeof DialogPrimitive.Content> {
 		eyebrow?: string;
 		title?: string;
-		/** Footer actions — typically Buttons. */
+		/** Supporting sentence under the title; becomes the dialog's accessible description. */
+		description?: string;
+		/** Footer actions — typically Buttons. Stays visible while the body scrolls. */
 		footer?: Snippet;
 		/** Dialog width in px (or any CSS width value). */
 		width?: number | string;
+		/** Renders a dismiss icon in the corner (same as Sheet). Off for dialogs that must be answered. */
+		showClose?: boolean;
+		/** Accessible name of the close button. */
+		closeLabel?: string;
+		/**
+		 * Internal: render with Bits' AlertDialog parts (role="alertdialog", outside
+		 * click doesn't dismiss). Must sit inside an AlertDialog root — use ConfirmDialog.
+		 */
+		alert?: boolean;
 	}
 
 	let {
 		eyebrow,
 		title,
+		description,
 		footer,
 		width = 480,
+		showClose = true,
+		closeLabel = labels.close,
+		alert = false,
 		class: className = '',
 		children,
 		...rest
 	}: Props = $props();
 
 	const widthValue = $derived(typeof width === 'number' ? `${width}px` : width);
+	const Primitive = $derived(alert ? AlertDialogPrimitive : DialogPrimitive);
+	const hasClose = $derived(showClose && !alert);
 </script>
 
-<DialogPrimitive.Portal>
-	<DialogPrimitive.Overlay class="dialog-overlay" />
-	<DialogPrimitive.Content
+<Primitive.Portal>
+	<Primitive.Overlay class="dialog-overlay" />
+	<Primitive.Content
 		class="dialog-content{className ? ' ' + className : ''}"
 		style="--dialog-width: {widthValue};"
+		data-has-close={hasClose ? true : undefined}
 		{...rest}
 	>
-		{#if eyebrow || title}
+		{#if hasClose}
+			<DialogPrimitive.Close class="dialog-close" aria-label={closeLabel}>
+				<svg
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12" /></svg
+				>
+			</DialogPrimitive.Close>
+		{/if}
+		{#if eyebrow || title || description}
 			<div class="dialog-header">
 				{#if eyebrow}
 					<p class="crown-eyebrow">{eyebrow}</p>
 				{/if}
 				{#if title}
-					<DialogPrimitive.Title class="dialog-title">{title}</DialogPrimitive.Title>
+					<Primitive.Title class="dialog-title">{title}</Primitive.Title>
+				{/if}
+				{#if description}
+					<Primitive.Description class="dialog-description">{description}</Primitive.Description>
 				{/if}
 			</div>
 		{/if}
@@ -47,8 +83,8 @@
 		{#if footer}
 			<div class="dialog-footer">{@render footer()}</div>
 		{/if}
-	</DialogPrimitive.Content>
-</DialogPrimitive.Portal>
+	</Primitive.Content>
+</Primitive.Portal>
 
 <style>
 	:global(.dialog-overlay) {
@@ -80,10 +116,15 @@
 		translate: -50% -50%;
 		z-index: var(--z-modal);
 
+		/* Header and footer stay put; only the body scrolls, so the actions
+		   are always reachable on a short phone screen. dvh tracks the
+		   visible viewport when mobile browser bars show and hide. */
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
 		width: var(--dialog-width, 480px);
 		max-width: calc(100vw - 48px);
-		max-height: calc(100vh - 48px);
-		overflow-y: auto;
+		max-height: calc(100dvh - 48px);
 
 		background: var(--surface-card);
 		border: var(--border-hairline) solid var(--border-subtle);
@@ -113,15 +154,73 @@
 	}
 
 	.dialog-header {
+		flex: none;
 		padding: 22px var(--space-6) 0;
+		/* German compounds and long names break instead of overflowing. */
+		overflow-wrap: anywhere;
 	}
 
+	/* Keep a long title clear of the close icon. */
+	:global(.dialog-content[data-has-close]) .dialog-header {
+		padding-right: var(--space-12);
+	}
+
+	:global(.dialog-description) {
+		margin: var(--space-2) 0 0;
+		font-family: var(--font-sans);
+		font-size: var(--size-sm);
+		line-height: var(--leading-normal);
+		color: var(--text-secondary);
+	}
+
+	:global(.dialog-close) {
+		position: absolute;
+		top: var(--space-4);
+		right: var(--space-4);
+		display: inline-flex;
+		padding: 4px;
+
+		background: transparent;
+		border: none;
+		border-radius: var(--radius-sm);
+		color: var(--text-secondary);
+		cursor: pointer;
+
+		transition: color var(--duration-fast) var(--ease-standard);
+
+		&:focus-visible {
+			outline: var(--border-thick) solid var(--focus-ring);
+			outline-offset: 2px;
+		}
+	}
+
+	@media (hover: hover) {
+		:global(.dialog-close:hover) {
+			color: var(--text-primary);
+		}
+	}
+
+	/* Touch: 44px hit area without a bigger drawn icon. */
+	@media (pointer: coarse) {
+		:global(.dialog-close::after) {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: var(--touch-target);
+			height: var(--touch-target);
+			translate: -50% -50%;
+		}
+	}
+
+	/* Headline role: 20px sits between a card title (16px) and page display
+	   type, so a two-line question in ConfirmDialog stays calm. */
 	:global(.dialog-title) {
 		margin: 0;
 		font-family: var(--font-sans);
 		font-weight: var(--weight-semibold);
-		font-size: var(--size-display-sm);
-		line-height: 1.1;
+		font-size: var(--size-xl);
+		line-height: var(--leading-snug);
 		letter-spacing: var(--tracking-tight);
 		color: var(--text-primary);
 	}
@@ -131,6 +230,10 @@
 	}
 
 	.dialog-body {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overflow-wrap: anywhere;
 		padding: 14px var(--space-6) 22px;
 		font-family: var(--font-sans);
 		font-size: var(--size-sm);
@@ -138,8 +241,16 @@
 		color: var(--text-secondary);
 	}
 
+	/* No header: the body is first, so it clears the close icon itself. */
+	:global(.dialog-close) + .dialog-body {
+		padding-top: 22px;
+		padding-right: var(--space-12);
+	}
+
 	.dialog-footer {
+		flex: none;
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: flex-end;
 		gap: 10px;
 		padding: var(--space-4) var(--space-6);
